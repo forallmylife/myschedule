@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="나의 일정" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>나의 일정</title>
+  <link id="favicon-link" rel="icon" type="image/png" />
+  <link id="apple-icon-link" rel="apple-touch-icon" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --pink: #F472B6;
+      --off-bg: #FCE7F3;
+      --off-text: #BE185D;
+      --mutual-bg: rgba(244, 114, 182, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--card);
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid #F1F5F9;
+      position: sticky;
+      top: 0;
+      background: #FFFFFF;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .app-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #F472B6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .sync-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .save-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #F1F5F9;
+      color: #64748B;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn.dirty {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+    .save-btn.ok {
+      background: #ECFDF5;
+      color: #059669;
+      border-color: #A7F3D0;
+    }
+    .save-btn.busy {
+      background: #FEF3C7;
+      color: #B45309;
+      border-color: #FDE68A;
+    }
+    .save-btn.err {
+      background: #FEF2F2;
+      color: #DC2626;
+      border-color: #FECACA;
+    }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: #F1F5F9; }
+
+    /* Month Bar */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+      gap: 6px;
+    }
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-arrow {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: #F1F5F9;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .month-label {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+    .today-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #334155;
+      cursor: pointer;
+    }
+    .people-pills {
+      display: flex;
+      gap: 5px;
+    }
+    .person-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #1E293B;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* One-Line Control Bar */
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 14px 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      gap: 6px;
+    }
+    .legend-names {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toggles-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch {
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      position: relative;
+      transition: background 0.15s;
+    }
+    .switch.on { background: #0F172A; }
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.15s;
+    }
+    .switch.on::after { transform: translateX(14px); }
+
+    /* Darker Weekday Header */
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+      background: #DCE3EC;
+      padding: 7px 6px;
+      border-top: 1.5px solid #94A3B8;
+      border-bottom: 1.5px solid #64748B;
+    }
+    .weekdays div:first-child { color: #DC2626; }
+    .weekdays div:last-child { color: #2563EB; }
+
+    /* Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 0 6px;
+    }
+    .day-cell {
+      min-height: 86px;
+      padding: 5px 2px 4px;
+      border-bottom: 1px solid #E2E8F0;
+      border-right: 1px solid #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+    }
+    .day-cell:nth-child(7n) { border-right: none; }
+    .day-cell.mutual-off {
+      background: var(--mutual-bg);
+    }
+    .day-cell.selected:not(.today) {
+      box-shadow: inset 0 0 0 1.5px #94A3B8;
+      border-radius: 8px;
+      z-index: 1;
+    }
+    .day-cell.today {
+      box-shadow: inset 0 0 0 2px #0F172A;
+      border-radius: 8px;
+      z-index: 2;
+    }
+    .day-num {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.3px;
+    }
+    .day-num.sun, .day-num.holiday { color: #DC2626; }
+    .day-num.sat { color: #2563EB; }
+    .day-num.other { color: #94A3B8; font-weight: 500; }
+
+    .badge {
+      width: 100%;
+      max-width: 42px;
+      height: 19px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.2px;
+    }
+    .b-D { background: #FEF3C7; color: #B45309; }
+    .b-E { background: #DBEAFE; color: #1D4ED8; }
+    .b-N { background: #1E293B; color: #FFFFFF; }
+    .b-off { background: var(--off-bg); color: var(--off-text); }
+    .b-work { background: #F1F5F9; color: #334155; }
+    .b-empty { background: transparent; color: #CBD5E1; font-weight: 600; }
+
+    /* Inline Orange Memo Bar */
+    .memo-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 1px;
+    }
+    .memo-bar {
+      width: 100%;
+      background: #FF9478;
+      color: #2D0F06;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      padding: 1px 3px;
+      border-radius: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+    }
+
+    /* Bottom Detail Card */
+    .detail-card {
+      margin: 12px 14px;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .detail-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .edit-toggle-btn {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: #334155;
+      cursor: pointer;
+    }
+    .shift-editor {
+      background: #F8FAFC;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .editor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .editor-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      min-width: 46px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+    .opt-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #334155;
+      cursor: pointer;
+    }
+    .opt-btn.active {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .event-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #FFF3EF;
+      font-size: 13px;
+      font-weight: 600;
+      color: #431407;
+    }
+    .del-ev {
+      border: none;
+      background: transparent;
+      color: #9A3412;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .event-form {
+      display: flex;
+      gap: 6px;
+    }
+    .event-form input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .event-form input[type="text"] { flex: 1; min-width: 0; }
+    .event-form input[type="time"] { width: 100px; font-size: 12px; }
+    .add-btn {
+      border: none;
+      border-radius: 8px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 0 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Other Views */
+    .page-pad { padding: 14px 16px; }
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .seg-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .field-row input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-off {
+      background: var(--off-bg);
+      color: var(--off-text);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .off-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 6px;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 13.5px;
+    }
+    .off-list-item:last-child { border-bottom: none; }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 0 9px;
+      z-index: 30;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #2563EB; }
+    .nav-icon { font-size: 18px; line-height: 1; }
+
+    /* Modal & Lock Screen */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: #FFFFFF;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+    }
+    .pin-dot.filled {
+      background: #F472B6;
+      border-color: #F472B6;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 12px;
+    }
+    .key-btn {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      font-size: 20px;
+      font-weight: 700;
+      color: #0F172A;
+      cursor: pointer;
+    }
+    .key-btn:active { background: #E2E8F0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div id="lock-screen" class="lock-screen hidden">
+  <div class="app-icon" style="width:52px;height:52px;border-radius:14px;margin-bottom:12px;">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+  </div>
+  <div style="font-size:18px;font-weight:800;">나의 일정</div>
+  <div id="lock-msg" style="font-size:13px;color:#64748B;margin-top:4px;">비밀번호 4자리를 입력하세요</div>
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+  </div>
+  <div class="keypad" id="keypad"></div>
+</div>
+
+<div class="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="app-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+      </div>
+      <span class="brand-title">나의 일정</span>
+    </div>
+    <div class="sync-box">
+      <button id="save-sync-btn" class="save-btn">저장됨 ✓</button>
+      <button class="icon-btn" id="refresh-btn" title="새로고침">↻</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: Calendar -->
+  <div id="view-calendar">
+    <div class="month-bar">
+      <div class="month-nav">
+        <button class="nav-arrow" id="prev-month">‹</button>
+        <div class="month-label" id="month-label">2026년 12월</div>
+        <button class="nav-arrow" id="next-month">›</button>
+        <button class="today-btn" id="today-btn">오늘</button>
+      </div>
+      <div class="people-pills">
+        <button class="person-pill" id="stat-p1">🌸 정현</button>
+        <button class="person-pill" id="stat-p2">❄️ 박재진</button>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <span class="legend-names" id="legend-names">위 정현 · 아래 박재진</span>
+      <div class="toggles-inline">
+        <div class="toggle-wrap" id="mutual-toggle-wrap">
+          <span>겹침</span>
+          <div class="switch on" id="mutual-switch"></div>
+        </div>
+        <div class="toggle-wrap" id="touch-toggle-wrap">
+          <span>터치</span>
+          <div class="switch on" id="touch-switch"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="weekdays">
+      <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+
+    <div class="detail-card">
+      <div class="detail-head">
+        <div class="detail-title" id="detail-title">일정 상세</div>
+        <button class="edit-toggle-btn" id="toggle-editor-btn">근무 수정</button>
+      </div>
+
+      <div id="shift-editor" class="shift-editor hidden">
+        <div class="editor-row">
+          <span class="editor-label" id="ed-name1">정현</span>
+          <div class="chip-group" id="ed-jh-group"></div>
+        </div>
+        <div class="editor-row">
+          <span class="editor-label" id="ed-name2">박재진</span>
+          <div class="chip-group" id="ed-jj-group"></div>
+        </div>
+      </div>
+
+      <div class="event-list" id="event-list"></div>
+
+      <form class="event-form" id="event-form">
+        <input type="text" id="ev-title-input" placeholder="일정 또는 메모 입력" required />
+        <input type="time" id="ev-time-input" />
+        <button type="submit" class="add-btn">추가</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB 2: Mutual Days Off -->
+  <div id="view-mutual" class="page-pad hidden">
+    <div class="section-card">
+      <div class="section-title" id="mutual-page-title">같이 쉬는 날</div>
+      <div id="mutual-full-list"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Settings -->
+  <div id="view-settings" class="page-pad hidden">
+    <div class="section-card">
+      <div class="section-title">겹치는 날 반투명 표시</div>
+      <div class="setting-row">
+        <span>같이 쉬는 날 달력 칸 배경 강조</span>
+        <div class="switch on" id="setting-mutual-switch" style="cursor:pointer;"></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title" id="team-sec-title">팀 변경 (박재진)</div>
+      <div class="seg-row" id="team-buttons">
+        <button class="seg-btn" data-team="default">기본 (3팀)</button>
+        <button class="seg-btn" data-team="team1">1팀</button>
+        <button class="seg-btn" data-team="team2">2팀</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">쉬는 날 공통 색상</div>
+      <div class="seg-row" id="theme-buttons">
+        <button class="seg-btn" data-theme="pink">로즈 핑크</button>
+        <button class="seg-btn" data-theme="mint">민트 그린</button>
+        <button class="seg-btn" data-theme="sky">스카이 블루</button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">이름 설정</div>
+      <div class="field-row">
+        <input type="text" id="inp-name1" placeholder="위쪽 이름 (예: 정현)" />
+        <input type="text" id="inp-name2" placeholder="아래쪽 이름 (예: 박재진)" />
+      </div>
+      <button class="primary-btn" id="save-names-btn">이름 적용 (상단 저장으로 동기화)</button>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">4자리 비밀번호 잠금</div>
+      <div class="field-row">
+        <input type="password" inputmode="numeric" maxlength="4" id="inp-pin" placeholder="숫자 4자리 (비우면 해제)" />
+      </div>
+      <button class="primary-btn" id="save-pin-btn">비밀번호 적용</button>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">구글 시트 동기화</div>
+      <div style="font-size:12px;color:#64748B;margin-bottom:8px;">
+        연결된 구글 시트 웹 앱 주소입니다. 변경 후 상단 <strong>저장</strong> 버튼을 누르면 시트에 한 번에 반영됩니다.
+      </div>
+      <div class="field-row">
+        <input type="url" id="inp-script-url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <button class="primary-btn" id="save-url-btn">연동 주소 저장 및 불러오기</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="calendar">
+      <span class="nav-icon">📅</span>
+      <span>달력</span>
+    </button>
+    <button class="nav-item" data-tab="mutual">
+      <span class="nav-icon">🤍</span>
+      <span>같이 쉬는 날</span>
+    </button>
+    <button class="nav-item" data-tab="settings">
+      <span class="nav-icon">⚙️</span>
+      <span>설정</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Stats Modal -->
+<div id="stat-modal" class="overlay hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong id="stat-modal-title" style="font-size:16px;">근무 요약</strong>
+      <button class="icon-btn" id="close-stat-modal">✕</button>
+    </div>
+    <div id="stat-modal-body" style="font-size:13.5px;line-height:1.8;"></div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
+  const STORAGE_KEY = "couple_schedule_batch_v7";
+
+  const KR_HOLIDAYS = {
+    "2026-01-01": "신정",
+    "2026-02-16": "설연휴", "2026-02-17": "설날", "2026-02-18": "설연휴",
+    "2026-03-01": "삼일절", "2026-03-02": "대체",
+    "2026-05-05": "어린이",
+    "2026-05-24": "부처님", "2026-05-25": "대체",
+    "2026-06-03": "선거일",
+    "2026-06-06": "현충일",
+    "2026-08-15": "광복절", "2026-08-17": "대체",
+    "2026-09-24": "추석연휴", "2026-09-25": "추석", "2026-09-26": "추석연휴",
+    "2026-10-03": "개천절", "2026-10-05": "대체",
+    "2026-10-09": "한글날",
+    "2026-12-25": "성탄절",
+    "2027-01-01": "신정",
+    "2027-02-06": "설연휴", "2027-02-07": "설날", "2027-02-08": "설연휴", "2027-02-09": "대체",
+    "2027-03-01": "삼일절",
+    "2027-05-05": "어린이",
+    "2027-05-13": "부처님",
+    "2027-06-06": "현충일",
+    "2027-08-15": "광복절", "2027-08-16": "대체",
+    "2027-09-14": "추석연휴", "2027-09-15": "추석", "2027-09-16": "추석연휴",
+    "2027-10-03": "개천절", "2027-10-04": "대체",
+    "2027-10-09": "한글날", "2027-10-11": "대체",
+    "2027-12-25": "성탄절", "2027-12-27": "대체",
+    "2028-01-01": "신정",
+    "2028-01-25": "설연휴", "2028-01-26": "설날", "2028-01-27": "설연휴",
+    "2028-03-01": "삼일절",
+    "2028-04-12": "선거일",
+    "2028-05-02": "부처님",
+    "2028-05-05": "어린이",
+    "2028-06-06": "현충일",
+    "2028-08-15": "광복절",
+    "2028-10-02": "추석연휴", "2028-10-03": "추석", "2028-10-04": "추석연휴", "2028-10-05": "대체",
+    "2028-10-09": "한글날",
+    "2028-12-25": "성탄절"
+  };
+
+  const DEFAULT_SHIFTS_JH = {
+    "2026-11-29": "off", "2026-11-30": "D",
+    "2026-12-01": "D",   "2026-12-02": "off", "2026-12-03": "D",
+    "2026-12-04": "N",   "2026-12-05": "N",   "2026-12-06": "N",
+    "2026-12-07": "off", "2026-12-08": "off", "2026-12-09": "off",
+    "2026-12-10": "D",   "2026-12-11": "D",   "2026-12-12": "off",
+    "2026-12-13": "off", "2026-12-14": "off", "2026-12-15": "D",
+    "2026-12-16": "D",   "2026-12-17": "N",   "2026-12-18": "N",
+    "2026-12-19": "off", "2026-12-20": "off", "2026-12-21": "E",
+    "2026-12-22": "E",   "2026-12-23": "E",   "2026-12-24": "off",
+    "2026-12-25": "N",   "2026-12-26": "N",   "2026-12-27": "off",
+    "2026-12-28": "off", "2026-12-29": "off", "2026-12-30": "D",
+    "2026-12-31": "D"
+  };
+
+  const DEFAULT_EVENTS = [
+    { id: "ev1", date: "2026-11-29", title: "템플스테이", time: "" },
+    { id: "ev2", date: "2026-11-30", title: "런팸모임", time: "" },
+    { id: "ev3", date: "2026-12-18", title: "혁 생일", time: "" },
+    { id: "ev4", date: "2026-12-19", title: "고딩모임", time: "" },
+    { id: "ev5", date: "2026-12-20", title: "대딩모임", time: "" },
+    { id: "ev6", date: "2026-12-22", title: "재현 점심", time: "" },
+    { id: "ev7", date: "2026-12-25", title: "❤️", time: "" },
+    { id: "ev8", date: "2026-12-27", title: "지수언니, 원경,", time: "" },
+    { id: "ev9", date: "2026-12-30", title: "또이, 가영", time: "" }
+  ];
+
+  const THEMES = {
+    pink: { bg: "#FCE7F3", text: "#BE185D", mutual: "rgba(244, 114, 182, 0.16)" },
+    mint: { bg: "#D1FAE5", text: "#047857", mutual: "rgba(16, 185, 129, 0.16)" },
+    sky:  { bg: "#E0F2FE", text: "#0369A1", mutual: "rgba(56, 189, 248, 0.18)" }
+  };
+
+  const JH_CYCLE = ["D", "N", "E", "off"];
+  const WEEK_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function fmtDate(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
+  function getTodayParts() {
+    const now = new Date();
+    return {
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      day: now.getDate(),
+      str: fmtDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
+    };
+  }
+
+  let todayCache = getTodayParts();
+
+  let state = {
+    year: todayCache.year,
+    month: todayCache.month,
+    selectedDate: todayCache.str,
+    touchMode: true,
+    editorOpen: false,
+    tab: "calendar",
+    shiftsJh: { ...DEFAULT_SHIFTS_JH },
+    shiftsJj: {},
+    events: [...DEFAULT_EVENTS],
+    config: {
+      jjTeam: "default",
+      name1: "정현",
+      name2: "박재진",
+      offTheme: "pink",
+      pin: "",
+      showMutual: "1"
+    },
+    customUrl: ""
+  };
+
+  let dirty = {
+    shiftsJh: {},
+    shiftsJj: {},
+    addedEvents: {},
+    deletedEventIds: {},
+    config: {}
+  };
+
+  let isSaving = false;
+
+  function isDirty() {
+    return (
+      Object.keys(dirty.shiftsJh).length > 0 ||
+      Object.keys(dirty.shiftsJj).length > 0 ||
+      Object.keys(dirty.addedEvents).length > 0 ||
+      Object.keys(dirty.deletedEventIds).length > 0 ||
+      Object.keys(dirty.config).length > 0
+    );
+  }
+
+  function clearDirty() {
+    dirty = { shiftsJh: {}, shiftsJj: {}, addedEvents: {}, deletedEventIds: {}, config: {} };
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function setupAppIcon() {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 180; c.height = 180;
+      const ctx = c.getContext("2d");
+      const r = 40;
+      ctx.fillStyle = "#F472B6";
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(180 - r, 0);
+      ctx.quadraticCurveTo(180, 0, 180, r);
+      ctx.lineTo(180, 180 - r);
+      ctx.quadraticCurveTo(180, 180, 180 - r, 180);
+      ctx.lineTo(r, 180);
+      ctx.quadraticCurveTo(0, 180, 0, 180 - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(90, 134);
+      ctx.bezierCurveTo(42, 102, 36, 62, 62, 48);
+      ctx.bezierCurveTo(76, 40, 86, 50, 90, 58);
+      ctx.bezierCurveTo(94, 50, 104, 40, 118, 48);
+      ctx.bezierCurveTo(144, 62, 138, 102, 90, 134);
+      ctx.stroke();
+
+      const pngUrl = c.toDataURL("image/png");
+      document.getElementById("favicon-link").href = pngUrl;
+      document.getElementById("apple-icon-link").href = pngUrl;
+    } catch (e) {}
+  }
+
+  function getActiveUrl() {
+    return (SCRIPT_URL || state.customUrl || "").trim();
+  }
+
+  function saveLocal() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      shiftsJh: state.shiftsJh,
+      shiftsJj: state.shiftsJj,
+      events: state.events,
+      config: state.config,
+      customUrl: state.customUrl,
+      dirty
+    }));
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.shiftsJh) state.shiftsJh = saved.shiftsJh;
+      if (saved.shiftsJj) state.shiftsJj = saved.shiftsJj;
+      if (saved.events) state.events = saved.events;
+      if (saved.config) state.config = { ...state.config, ...saved.config };
+      if (saved.customUrl) state.customUrl = saved.customUrl;
+      if (saved.dirty) dirty = { ...dirty, ...saved.dirty };
+    } catch (e) {}
+  }
+
+  function setSaveBtn(mode, text) {
+    const btn = document.getElementById("save-sync-btn");
+    btn.className = "save-btn " + (mode || "");
+    btn.textContent = text;
+  }
+
+  function updateSaveBtn() {
+    if (isSaving) return;
+    if (isDirty()) {
+      setSaveBtn("dirty", "저장");
+    } else if (getActiveUrl()) {
+      setSaveBtn("ok", "저장됨 ✓");
+    } else {
+      setSaveBtn("", "로컬");
+    }
+  }
+
+  function applyTheme() {
+    const t = THEMES[state.config.offTheme] || THEMES.pink;
+    document.documentElement.style.setProperty("--off-bg", t.bg);
+    document.documentElement.style.setProperty("--off-text", t.text);
+    document.documentElement.style.setProperty("--mutual-bg", t.mutual);
+  }
+
+  function getJjAutoShift(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const targetUtc = Date.UTC(y, m - 1, d);
+    let anchorUtc = Date.UTC(2026, 11, 30);
+    if (state.config.jjTeam === "team1") anchorUtc = Date.UTC(2026, 11, 31);
+    if (state.config.jjTeam === "team2") anchorUtc = Date.UTC(2027, 0, 1);
+    const diffDays = Math.round((targetUtc - anchorUtc) / 86400000);
+    const idx = ((diffDays % 3) + 3) % 3;
+    return ["당", "비", "비"][idx];
+  }
+
+  function getJjShift(dateStr) {
+    return state.shiftsJj[dateStr] || getJjAutoShift(dateStr);
+  }
+
+  function isJjOff(shift) {
+    return shift === "비" || shift === "휴" || shift === "연차";
+  }
+
+  function isMutualOff(dateStr) {
+    const jh = state.shiftsJh[dateStr] || "";
+    const jj = getJjShift(dateStr);
+    return jh === "off" && isJjOff(jj);
+  }
+
+  function isMutualHighlightOn() {
+    return state.config.showMutual !== "0";
+  }
+
+  async function pullFromSheet(force = false) {
+    const url = getActiveUrl();
+    if (!url) {
+      updateSaveBtn();
+      return;
+    }
+    if (!force && isDirty()) {
+      updateSaveBtn();
+      return;
+    }
+    setSaveBtn("busy", "불러오는 중...");
+    try {
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        const d = json.data;
+        const isEmpty = Object.keys(d.shiftsJh || {}).length === 0 && Object.keys(d.config || {}).length === 0;
+        if (isEmpty) {
+          await initSeedToSheet();
+          return;
+        }
+        state.shiftsJh = d.shiftsJh || {};
+        state.shiftsJj = d.shiftsJj || {};
+        state.events = d.events || [];
+        state.config = { ...state.config, ...(d.config || {}) };
+        clearDirty();
+        saveLocal();
+        applyTheme();
+        renderAll();
+        checkPinLock();
+        setSaveBtn("ok", "저장됨 ✓");
+      } else {
+        setSaveBtn("err", "연결 오류");
+      }
+    } catch (err) {
+      setSaveBtn("err", "오프라인");
+    }
+  }
+
+  async function initSeedToSheet() {
+    const url = getActiveUrl();
+    if (!url) return;
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "initSeed",
+          shiftsJh: state.shiftsJh,
+          shiftsJj: state.shiftsJj,
+          events: state.events,
+          config: state.config
+        })
+      });
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        state.shiftsJh = json.data.shiftsJh || state.shiftsJh;
+        state.shiftsJj = json.data.shiftsJj || state.shiftsJj;
+        state.events = json.data.events || state.events;
+        state.config = { ...state.config, ...(json.data.config || {}) };
+        clearDirty();
+        saveLocal();
+        renderAll();
+        setSaveBtn("ok", "저장됨 ✓");
+      }
+    } catch (e) {
+      setSaveBtn("err", "연결 오류");
+    }
+  }
+
+  async function batchSaveToSheet() {
+    const url = getActiveUrl();
+    if (!url) {
+      saveLocal();
+      clearDirty();
+      setSaveBtn("ok", "저장됨 ✓");
+      return;
+    }
+    if (!isDirty()) {
+      await pullFromSheet(true);
+      return;
+    }
+    if (isSaving) return;
+    isSaving = true;
+    setSaveBtn("busy", "저장 중...");
+
+    const payload = {
+      action: "batchSave",
+      shiftsJh: { ...dirty.shiftsJh },
+      shiftsJj: { ...dirty.shiftsJj },
+      addedEvents: Object.values(dirty.addedEvents),
+      deletedEventIds: Object.keys(dirty.deletedEventIds),
+      config: { ...dirty.config }
+    };
+
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        state.shiftsJh = json.data.shiftsJh || {};
+        state.shiftsJj = json.data.shiftsJj || {};
+        state.events = json.data.events || [];
+        state.config = { ...state.config, ...(json.data.config || {}) };
+        clearDirty();
+        saveLocal();
+        applyTheme();
+        renderAll();
+        isSaving = false;
+        setSaveBtn("ok", "저장됨 ✓");
+      } else {
+        isSaving = false;
+        setSaveBtn("err", "저장 실패");
+      }
+    } catch (err) {
+      isSaving = false;
+      setSaveBtn("err", "저장 실패");
+    }
+  }
+
+  function patchCell(dateStr) {
+    const cell = document.querySelector(`.day-cell[data-date="${dateStr}"]`);
+    if (!cell) return;
+    const jh = state.shiftsJh[dateStr] || "";
+    const jj = getJjShift(dateStr);
+
+    cell.classList.toggle("mutual-off", isMutualHighlightOn() && isMutualOff(dateStr));
+
+    const topBadge = cell.querySelector(".top-badge");
+    if (topBadge) {
+      if (jh) {
+        topBadge.className = "badge top-badge " + (jh === "off" ? "b-off" : `b-${jh}`);
+        topBadge.textContent = jh;
+      } else {
+        topBadge.className = "badge top-badge b-empty";
+        topBadge.textContent = "-";
+      }
+    }
+
+    const botBadge = cell.querySelector(".bot-badge");
+    if (botBadge) {
+      botBadge.className = "badge bot-badge " + (isJjOff(jj) ? "b-off" : "b-work");
+      botBadge.textContent = jj;
+    }
+
+    const memoWrap = cell.querySelector(".memo-wrap");
+    if (memoWrap) {
+      const dayEvs = state.events.filter((e) => e.date === dateStr);
+      memoWrap.innerHTML = dayEvs.slice(0, 2).map((ev) =>
+        `<div class="memo-bar">${escapeHtml(ev.title)}</div>`
+      ).join("");
+    }
+  }
+
+  function updateSelectedRing(prevDate, nextDate) {
+    if (prevDate && prevDate !== nextDate) {
+      const prevEl = document.querySelector(`.day-cell[data-date="${prevDate}"]`);
+      if (prevEl) prevEl.classList.remove("selected");
+    }
+    const nextEl = document.querySelector(`.day-cell[data-date="${nextDate}"]`);
+    if (nextEl) nextEl.classList.add("selected");
+  }
+
+  function renderAll() {
+    const n1 = state.config.name1 || "정현";
+    const n2 = state.config.name2 || "박재진";
+    const showMutual = isMutualHighlightOn();
+
+    document.getElementById("month-label").textContent = `${state.year}년 ${state.month}월`;
+    document.getElementById("stat-p1").textContent = `🌸 ${n1}`;
+    document.getElementById("stat-p2").textContent = `❄️ ${n2}`;
+    document.getElementById("legend-names").textContent = `위 ${n1} · 아래 ${n2}`;
+    document.getElementById("ed-name1").textContent = n1;
+    document.getElementById("ed-name2").textContent = n2;
+    document.getElementById("team-sec-title").textContent = `팀 변경 (${n2})`;
+
+    document.getElementById("mutual-switch").classList.toggle("on", showMutual);
+    document.getElementById("setting-mutual-switch").classList.toggle("on", showMutual);
+    document.getElementById("touch-switch").classList.toggle("on", state.touchMode);
+
+    const daysInMonth = new Date(state.year, state.month, 0).getDate();
+    const firstDow = new Date(state.year, state.month - 1, 1).getDay();
+    const prevMonthDays = new Date(state.year, state.month - 1, 0).getDate();
+    const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+    const grid = document.getElementById("cal-grid");
+    const frag = document.createDocumentFragment();
+
+    for (let i = 0; i < totalCells; i++) {
+      let y = state.year, m = state.month, d = 0, isOther = false;
+      if (i < firstDow) {
+        d = prevMonthDays - firstDow + i + 1;
+        m = state.month - 1;
+        if (m < 1) { m = 12; y--; }
+        isOther = true;
+      } else if (i >= firstDow + daysInMonth) {
+        d = i - (firstDow + daysInMonth) + 1;
+        m = state.month + 1;
+        if (m > 12) { m = 1; y++; }
+        isOther = true;
+      } else {
+        d = i - firstDow + 1;
+      }
+
+      const ds = fmtDate(y, m, d);
+      const dow = i % 7;
+      const jh = state.shiftsJh[ds] || "";
+      const jj = getJjShift(ds);
+      const holiday = KR_HOLIDAYS[ds] || "";
+      const dayEvs = state.events.filter((e) => e.date === ds);
+
+      const cell = document.createElement("div");
+      cell.dataset.date = ds;
+      let cellCls = "day-cell";
+      if (ds === todayCache.str) cellCls += " today";
+      if (ds === state.selectedDate) cellCls += " selected";
+      if (showMutual && isMutualOff(ds)) cellCls += " mutual-off";
+      cell.className = cellCls;
+
+      const numEl = document.createElement("div");
+      let numCls = "day-num";
+      if (isOther) numCls += " other";
+      else if (holiday) numCls += " holiday";
+      else if (dow === 0) numCls += " sun";
+      else if (dow === 6) numCls += " sat";
+      numEl.className = numCls;
+      numEl.textContent = holiday ? `${d}.${holiday}` : String(d);
+
+      const topBadge = document.createElement("div");
+      if (jh) {
+        topBadge.className = "badge top-badge " + (jh === "off" ? "b-off" : `b-${jh}`);
+        topBadge.textContent = jh;
+      } else {
+        topBadge.className = "badge top-badge b-empty";
+        topBadge.textContent = "-";
+      }
+
+      const botBadge = document.createElement("div");
+      botBadge.className = "badge bot-badge " + (isJjOff(jj) ? "b-off" : "b-work");
+      botBadge.textContent = jj;
+
+      const memoWrap = document.createElement("div");
+      memoWrap.className = "memo-wrap";
+      if (dayEvs.length > 0) {
+        memoWrap.innerHTML = dayEvs.slice(0, 2).map((ev) =>
+          `<div class="memo-bar">${escapeHtml(ev.title)}</div>`
+        ).join("");
+      }
+
+      cell.appendChild(numEl);
+      cell.appendChild(topBadge);
+      cell.appendChild(botBadge);
+      cell.appendChild(memoWrap);
+
+      cell.onclick = () => {
+        const prevDate = state.selectedDate;
+        state.selectedDate = ds;
+        updateSelectedRing(prevDate, ds);
+
+        if (state.touchMode) {
+          const curJh = state.shiftsJh[ds] || "";
+          const curIdx = JH_CYCLE.indexOf(curJh);
+          const nextShift = JH_CYCLE[(curIdx + 1) % JH_CYCLE.length];
+          state.shiftsJh[ds] = nextShift;
+          dirty.shiftsJh[ds] = nextShift;
+          saveLocal();
+          patchCell(ds);
+          updateSaveBtn();
+        }
+        renderDetailCard();
+      };
+
+      frag.appendChild(cell);
+    }
+
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+
+    renderDetailCard();
+    if (state.tab === "mutual") renderMutualPage();
+    renderSettingsPage();
+    updateSaveBtn();
+  }
+
+  function renderDetailCard() {
+    const ds = state.selectedDate;
+    const [y, m, d] = ds.split("-").map(Number);
+    const dowName = WEEK_NAMES[new Date(y, m - 1, d).getDay()];
+    const n1 = state.config.name1 || "정현";
+    const n2 = state.config.name2 || "박재진";
+    const jh = state.shiftsJh[ds] || "-";
+    const jj = getJjShift(ds);
+    const holiday = KR_HOLIDAYS[ds] ? ` · ${KR_HOLIDAYS[ds]}` : "";
+
+    document.getElementById("detail-title").textContent =
+      `${m}월 ${d}일 (${dowName})${holiday} · ${n1} ${jh} | ${n2} ${jj}`;
+
+    const editor = document.getElementById("shift-editor");
+    editor.classList.toggle("hidden", !state.editorOpen);
+
+    if (state.editorOpen) {
+      const jhOpts = ["D", "N", "E", "off", ""];
+      const jhGroup = document.getElementById("ed-jh-group");
+      jhGroup.innerHTML = jhOpts.map((opt) => {
+        const active = (state.shiftsJh[ds] || "") === opt ? "active" : "";
+        return `<button class="opt-btn ${active}" data-jh="${opt}">${opt || "-"}</button>`;
+      }).join("");
+      jhGroup.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const val = btn.dataset.jh;
+          if (val) state.shiftsJh[ds] = val;
+          else delete state.shiftsJh[ds];
+          dirty.shiftsJh[ds] = val;
+          saveLocal();
+          patchCell(ds);
+          renderDetailCard();
+          updateSaveBtn();
+        };
+      });
+
+      const jjOpts = ["", "휴", "연차", "대근", "당", "비"];
+      const jjGroup = document.getElementById("ed-jj-group");
+      jjGroup.innerHTML = jjOpts.map((opt) => {
+        const active = (state.shiftsJj[ds] || "") === opt ? "active" : "";
+        return `<button class="opt-btn ${active}" data-jj="${opt}">${opt || "자동"}</button>`;
+      }).join("");
+      jjGroup.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const val = btn.dataset.jj;
+          if (val) state.shiftsJj[ds] = val;
+          else delete state.shiftsJj[ds];
+          dirty.shiftsJj[ds] = val;
+          saveLocal();
+          patchCell(ds);
+          renderDetailCard();
+          updateSaveBtn();
+        };
+      });
+    }
+
+    const dayEvents = state.events.filter((e) => e.date === ds);
+    const listEl = document.getElementById("event-list");
+    listEl.innerHTML = dayEvents.length
+      ? dayEvents.map((ev) => `
+          <div class="event-item">
+            <span>📅 ${escapeHtml(ev.title)}${ev.time ? ` (${escapeHtml(ev.time)})` : ""}</span>
+            <button class="del-ev" data-del="${ev.id}">✕</button>
+          </div>
+        `).join("")
+      : `<div style="font-size:12.5px;color:#94A3B8;padding:2px 2px 4px;">등록된 일정이 없습니다.</div>`;
+
+    listEl.querySelectorAll(".del-ev").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.del;
+        state.events = state.events.filter((e) => e.id !== id);
+        if (dirty.addedEvents[id]) {
+          delete dirty.addedEvents[id];
+        } else {
+          dirty.deletedEventIds[id] = true;
+        }
+        saveLocal();
+        patchCell(ds);
+        renderDetailCard();
+        updateSaveBtn();
+      };
+    });
+  }
+
+  function renderMutualPage() {
+    const daysInMonth = new Date(state.year, state.month, 0).getDate();
+    const mutualList = [];
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = fmtDate(state.year, state.month, d);
+      if (isMutualOff(ds)) mutualList.push(ds);
+    }
+
+    document.getElementById("mutual-page-title").textContent =
+      `${state.year}년 ${state.month}월 같이 쉬는 날 (${mutualList.length}일)`;
+    const box = document.getElementById("mutual-full-list");
+    if (!mutualList.length) {
+      box.innerHTML = `<div style="font-size:13px;color:#64748B;padding:8px 0;">이번 달에는 겹치는 휴무일이 없습니다.</div>`;
+      return;
+    }
+    box.innerHTML = mutualList.map((ds) => {
+      const [y, m, d] = ds.split("-").map(Number);
+      const dow = WEEK_NAMES[new Date(y, m - 1, d).getDay()];
+      const holiday = KR_HOLIDAYS[ds] ? ` · ${KR_HOLIDAYS[ds]}` : "";
+      const evs = state.events.filter((e) => e.date === ds).map((e) => e.title).join(", ");
+      return `
+        <div class="off-list-item">
+          <div>
+            <strong>${m}월 ${d}일 (${dow})${holiday}</strong>
+            <div style="font-size:12px;color:#64748B;">${escapeHtml(evs || "일정 없음")}</div>
+          </div>
+          <span class="mini-off">둘 다 휴무</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderSettingsPage() {
+    document.querySelectorAll("#team-buttons .seg-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.team === state.config.jjTeam);
+    });
+    document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.theme === state.config.offTheme);
+    });
+    document.getElementById("inp-name1").value = state.config.name1 || "";
+    document.getElementById("inp-name2").value = state.config.name2 || "";
+    document.getElementById("inp-pin").value = state.config.pin || "";
+    document.getElementById("inp-script-url").value = getActiveUrl();
+  }
+
+  function showStats(person) {
+    const daysInMonth = new Date(state.year, state.month, 0).getDate();
+    const counts = {};
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = fmtDate(state.year, state.month, d);
+      const s = person === 1 ? (state.shiftsJh[ds] || "미입력") : getJjShift(ds);
+      counts[s] = (counts[s] || 0) + 1;
+    }
+    const name = person === 1 ? state.config.name1 : state.config.name2;
+    document.getElementById("stat-modal-title").textContent = `${state.month}월 ${name} 근무 통계`;
+    document.getElementById("stat-modal-body").innerHTML = Object.entries(counts)
+      .map(([k, v]) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(k)}</span><strong>${v}일</strong></div>`)
+      .join("");
+    document.getElementById("stat-modal").classList.remove("hidden");
+  }
+
+  function toggleMutualHighlight() {
+    const nextVal = isMutualHighlightOn() ? "0" : "1";
+    state.config.showMutual = nextVal;
+    dirty.config.showMutual = nextVal;
+    saveLocal();
+    renderAll();
+  }
+
+  function checkDateRollover() {
+    const fresh = getTodayParts();
+    if (fresh.str !== todayCache.str) {
+      const monthChanged = fresh.year !== todayCache.year || fresh.month !== todayCache.month;
+      todayCache = fresh;
+      if (monthChanged) {
+        state.year = fresh.year;
+        state.month = fresh.month;
+        state.selectedDate = fresh.str;
+      }
+      renderAll();
+    }
+  }
+
+  let enteredPin = "";
+  function checkPinLock() {
+    const pin = (state.config.pin || "").trim();
+    const lockEl = document.getElementById("lock-screen");
+    if (pin.length === 4 && sessionStorage.getItem("unlocked_pin") !== pin) {
+      enteredPin = "";
+      updatePinDots();
+      lockEl.classList.remove("hidden");
+    } else {
+      lockEl.classList.add("hidden");
+    }
+  }
+  function updatePinDots() {
+    document.querySelectorAll("#pin-dots .pin-dot").forEach((dot, idx) => {
+      dot.classList.toggle("filled", idx < enteredPin.length);
+    });
+  }
+  function initKeypad() {
+    const keys = ["1","2","3","4","5","6","7","8","9","","0","←"];
+    const pad = document.getElementById("keypad");
+    pad.innerHTML = keys.map((k) =>
+      k ? `<button class="key-btn" data-k="${k}">${k}</button>` : `<div></div>`
+    ).join("");
+    pad.querySelectorAll(".key-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const k = btn.dataset.k;
+        if (k === "←") {
+          enteredPin = enteredPin.slice(0, -1);
+          updatePinDots();
+          return;
+        }
+        if (enteredPin.length < 4) {
+          enteredPin += k;
+          updatePinDots();
+          if (enteredPin.length === 4) {
+            if (enteredPin === state.config.pin) {
+              sessionStorage.setItem("unlocked_pin", enteredPin);
+              document.getElementById("lock-screen").classList.add("hidden");
+            } else {
+              document.getElementById("lock-msg").textContent = "비밀번호가 일치하지 않습니다";
+              setTimeout(() => {
+                enteredPin = "";
+                updatePinDots();
+                document.getElementById("lock-msg").textContent = "비밀번호 4자리를 입력하세요";
+              }, 500);
+            }
+          }
+        }
+      };
+    });
+  }
+
+  document.getElementById("prev-month").onclick = () => {
+    state.month--;
+    if (state.month < 1) { state.month = 12; state.year--; }
+    renderAll();
+  };
+  document.getElementById("next-month").onclick = () => {
+    state.month++;
+    if (state.month > 12) { state.month = 1; state.year++; }
+    renderAll();
+  };
+  document.getElementById("today-btn").onclick = () => {
+    todayCache = getTodayParts();
+    state.year = todayCache.year;
+    state.month = todayCache.month;
+    state.selectedDate = todayCache.str;
+    renderAll();
+  };
+  document.getElementById("mutual-toggle-wrap").onclick = toggleMutualHighlight;
+  document.getElementById("setting-mutual-switch").onclick = toggleMutualHighlight;
+
+  document.getElementById("touch-toggle-wrap").onclick = () => {
+    state.touchMode = !state.touchMode;
+    document.getElementById("touch-switch").classList.toggle("on", state.touchMode);
+  };
+  document.getElementById("toggle-editor-btn").onclick = () => {
+    state.editorOpen = !state.editorOpen;
+    renderDetailCard();
+  };
+
+  document.getElementById("event-form").onsubmit = (e) => {
+    e.preventDefault();
+    const titleEl = document.getElementById("ev-title-input");
+    const timeEl = document.getElementById("ev-time-input");
+    const title = titleEl.value.trim();
+    if (!title) return;
+    const ev = {
+      id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      date: state.selectedDate,
+      title,
+      time: timeEl.value || ""
+    };
+    state.events.push(ev);
+    dirty.addedEvents[ev.id] = ev;
+    titleEl.value = "";
+    timeEl.value = "";
+    saveLocal();
+    patchCell(state.selectedDate);
+    renderDetailCard();
+    updateSaveBtn();
+  };
+
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.onclick = () => {
+      const tab = btn.dataset.tab;
+      state.tab = tab;
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b === btn));
+      document.getElementById("view-calendar").classList.toggle("hidden", tab !== "calendar");
+      document.getElementById("view-mutual").classList.toggle("hidden", tab !== "mutual");
+      document.getElementById("view-settings").classList.toggle("hidden", tab !== "settings");
+      if (tab === "mutual") renderMutualPage();
+    };
+  });
+
+  document.querySelectorAll("#team-buttons .seg-btn").forEach((btn) => {
+    btn.onclick = () => {
+      state.config.jjTeam = btn.dataset.team;
+      dirty.config.jjTeam = state.config.jjTeam;
+      saveLocal();
+      renderAll();
+    };
+  });
+
+  document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
+    btn.onclick = () => {
+      state.config.offTheme = btn.dataset.theme;
+      dirty.config.offTheme = state.config.offTheme;
+      saveLocal();
+      applyTheme();
+      renderAll();
+    };
+  });
+
+  document.getElementById("save-names-btn").onclick = () => {
+    state.config.name1 = document.getElementById("inp-name1").value.trim() || "정현";
+    state.config.name2 = document.getElementById("inp-name2").value.trim() || "박재진";
+    dirty.config.name1 = state.config.name1;
+    dirty.config.name2 = state.config.name2;
+    saveLocal();
+    renderAll();
+  };
+
+  document.getElementById("save-pin-btn").onclick = () => {
+    const val = document.getElementById("inp-pin").value.trim();
+    if (val && !/^\d{4}$/.test(val)) {
+      alert("비밀번호는 숫자 4자리로 입력해 주세요.");
+      return;
+    }
+    state.config.pin = val;
+    dirty.config.pin = val;
+    if (val) sessionStorage.setItem("unlocked_pin", val);
+    saveLocal();
+    updateSaveBtn();
+    alert(val ? "비밀번호가 적용되었습니다. 상단 '저장' 버튼을 눌러 동기화해 주세요." : "비밀번호가 해제되었습니다. 상단 '저장' 버튼을 눌러 주세요.");
+  };
+
+  document.getElementById("save-url-btn").onclick = () => {
+    state.customUrl = document.getElementById("inp-script-url").value.trim();
+    saveLocal();
+    pullFromSheet(true);
+  };
+
+  document.getElementById("save-sync-btn").onclick = () => batchSaveToSheet();
+
+  document.getElementById("refresh-btn").onclick = () => {
+    if (isDirty()) {
+      const ok = confirm("저장하지 않은 변경 사항이 있습니다. 새로고침하면 변경 내용이 사라집니다. 계속할까요?");
+      if (!ok) return;
+    }
+    pullFromSheet(true);
+  };
+
+  document.getElementById("stat-p1").onclick = () => showStats(1);
+  document.getElementById("stat-p2").onclick = () => showStats(2);
+  document.getElementById("close-stat-modal").onclick = () => {
+    document.getElementById("stat-modal").classList.add("hidden");
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      checkDateRollover();
+      if (!isDirty()) pullFromSheet(false);
+    }
+  });
+  setInterval(checkDateRollover, 60000);
+
+  setupAppIcon();
+  initKeypad();
+  loadLocal();
+  applyTheme();
+  checkPinLock();
+  renderAll();
+  pullFromSheet(false);
+</script>
+</body>
+</html>
