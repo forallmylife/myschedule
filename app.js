@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v11";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v11";
+const MY_DATA_KEY = "myschedule_personal_v12";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v12";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -114,7 +114,7 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v11_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v12_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
@@ -284,22 +284,52 @@ function setupAppIcon() {
     ctx.beginPath();
     ctx.roundRect(0, 0, 180, 180, 40);
     ctx.fill();
-    ctx.strokeStyle = "#FFFFFF";
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
+
+    // Calendar body
+    ctx.fillStyle = "#FFFFFF";
     ctx.beginPath();
-    ctx.moveTo(90, 134);
-    ctx.bezierCurveTo(42, 102, 36, 62, 62, 48);
-    ctx.bezierCurveTo(76, 40, 86, 50, 90, 58);
-    ctx.bezierCurveTo(94, 50, 104, 40, 118, 48);
-    ctx.bezierCurveTo(144, 62, 138, 102, 90, 134);
-    ctx.stroke();
+    ctx.roundRect(34, 46, 112, 98, 16);
+    ctx.fill();
+
+    // Calendar top band
+    ctx.fillStyle = "#DB2777";
+    ctx.beginPath();
+    ctx.roundRect(34, 46, 112, 28, [16, 16, 0, 0]);
+    ctx.fill();
+
+    // Rings
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.roundRect(58, 30, 12, 26, 6);
+    ctx.roundRect(110, 30, 12, 26, 6);
+    ctx.fill();
+
+    // Mini grid dots
+    const cols = [58, 90, 122];
+    const rows = [98, 122];
+    rows.forEach((ry, ri) => {
+      cols.forEach((cx, ci) => {
+        ctx.fillStyle = (ri === 0 && ci === 2) ? "#EC4899" : "#94A3B8";
+        ctx.beginPath();
+        ctx.arc(cx, ry, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+
     const pngUrl = c.toDataURL("image/png");
     const fav = document.getElementById("favicon-link");
     const appIcon = document.getElementById("apple-icon-link");
     if (fav) fav.href = pngUrl;
     if (appIcon) appIcon.href = pngUrl;
   } catch (e) {}
+}
+
+function registerServiceWorker() {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
 }
 
 function getBaseScriptUrl() {
@@ -1433,6 +1463,7 @@ document.getElementById("confirm-onboarding-btn").onclick = async () => {
 
 /* Init */
 setupAppIcon();
+registerServiceWorker();
 loadPersonalLocal();
 applyTheme();
 
