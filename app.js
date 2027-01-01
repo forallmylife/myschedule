@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v10";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v10";
+const MY_DATA_KEY = "myschedule_personal_v11";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v11";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -114,7 +114,7 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v10_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v11_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
@@ -228,6 +228,20 @@ function propagatePersonalToAllRooms() {
           fixedType: personal.fixedType,
           team: personal.team
         };
+        if (personal.sharePersonalMemo === "1") {
+          if (!Array.isArray(rd.events)) rd.events = [];
+          const existingIds = new Set(rd.events.map((e) => e.id));
+          personal.events.forEach((ev) => {
+            if (!existingIds.has(ev.id)) {
+              rd.events.push({ ...ev, fromPersonal: true });
+            }
+          });
+          const deletedIds = Object.keys(dirty.personalEventsDeleted || {});
+          if (deletedIds.length) {
+            const delSet = new Set(deletedIds);
+            rd.events = rd.events.filter((e) => !(e.fromPersonal && delSet.has(e.id)));
+          }
+        }
         localStorage.setItem(storageKeyForRoom(r.id), JSON.stringify(rd));
         if (ui.activeRoomId === r.id) {
           roomData = rd;
@@ -378,7 +392,10 @@ function getEventsForDate(dateStr, inRoom) {
   }
   const roomEvs = roomData.events.filter((e) => e.date === dateStr).map((e) => ({ ...e, isSharedPersonal: false }));
   if (personal.sharePersonalMemo === "1") {
-    const pEvs = personal.events.filter((e) => e.date === dateStr).map((e) => ({ ...e, isSharedPersonal: true }));
+    const seenIds = new Set(roomEvs.map((e) => e.id));
+    const pEvs = personal.events
+      .filter((e) => e.date === dateStr && !seenIds.has(e.id))
+      .map((e) => ({ ...e, isSharedPersonal: true }));
     return [...roomEvs, ...pEvs];
   }
   return roomEvs;
@@ -454,8 +471,14 @@ async function syncSaveAll() {
           action: "batchSave",
           roomId: r.id,
           memberShifts: { [personal.name]: { ...personal.manualShifts } },
-          addedEvents: isCurrentActive ? Object.values(dirty.roomEventsAdded) : [],
-          deletedEventIds: isCurrentActive ? Object.keys(dirty.roomEventsDeleted) : [],
+          addedEvents: [
+            ...(isCurrentActive ? Object.values(dirty.roomEventsAdded) : []),
+            ...(personal.sharePersonalMemo === "1" ? Object.values(dirty.personalEventsAdded) : [])
+          ],
+          deletedEventIds: [
+            ...(isCurrentActive ? Object.keys(dirty.roomEventsDeleted) : []),
+            ...(personal.sharePersonalMemo === "1" ? Object.keys(dirty.personalEventsDeleted) : [])
+          ],
           config: isCurrentActive ? { roomTitle: roomData.roomTitle, members: roomData.members.join(",") } : {}
         })
       });
@@ -1071,9 +1094,7 @@ document.querySelectorAll("[data-rcolor]").forEach((dot) => {
 
 document.getElementById("create-room-btn").onclick = () => {
   const title = (document.getElementById("new-room-title").value || "").trim() || "새 일정 방";
-  const rawMembers = (document.getElementById("new-room-members").value || "")
-    .split(",").map((s) => s.trim()).filter(Boolean);
-  const members = rawMembers.length ? Array.from(new Set([personal.name, ...rawMembers])) : [personal.name];
+  const members = [personal.name];
   const newId = genRoomCode();
   roomData = {
     roomId: newId,
@@ -1096,7 +1117,6 @@ document.getElementById("create-room-btn").onclick = () => {
   ui.touchMode = false;
   saveRoomLocal();
   document.getElementById("new-room-title").value = "";
-  document.getElementById("new-room-members").value = "";
   renderAll();
 };
 
