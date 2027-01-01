@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v12";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v12";
+const MY_DATA_KEY = "myschedule_personal_v13";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v13";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -114,7 +114,7 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v12_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v13_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
@@ -871,12 +871,12 @@ function ensureMyInviteCode() {
 
 function openJoinOnboarding(roomInfo) {
   ui.pendingJoinRoom = roomInfo;
-  ui.onboardingMode = personal.workMode || "fixed";
   document.getElementById("onboarding-title").textContent = `'${roomInfo.roomTitle || roomInfo.roomId}' 방 합류`;
   document.getElementById("onboarding-nickname").value = personal.name || "";
-  document.querySelectorAll("[data-omode]").forEach((b) => {
-    b.classList.toggle("active", b.dataset.omode === ui.onboardingMode);
-  });
+  const sumEl = document.getElementById("onboarding-profile-summary");
+  if (sumEl) {
+    sumEl.textContent = `적용될 내 근무표: ${getWorkModeLabel()}`;
+  }
   document.getElementById("join-onboarding-modal").classList.remove("hidden");
 }
 
@@ -1400,12 +1400,7 @@ document.getElementById("confirm-send-invite-btn").onclick = async () => {
 };
 
 document.getElementById("close-onboarding-modal").onclick = closeJoinOnboarding;
-document.querySelectorAll("[data-omode]").forEach((btn) => {
-  btn.onclick = () => {
-    ui.onboardingMode = btn.dataset.omode;
-    document.querySelectorAll("[data-omode]").forEach((b) => b.classList.toggle("active", b === btn));
-  };
-});
+
 
 document.getElementById("confirm-onboarding-btn").onclick = async () => {
   const pending = ui.pendingJoinRoom;
@@ -1414,7 +1409,6 @@ document.getElementById("confirm-onboarding-btn").onclick = async () => {
   if (!nick) { alert("이 방에서 사용할 닉네임을 입력해 주세요."); return; }
 
   personal.name = nick;
-  personal.workMode = ui.onboardingMode;
   savePersonalLocal();
 
   loadRoomLocal(pending.roomId);
