@@ -11,7 +11,7 @@
   <link id="favicon-link" rel="icon" type="image/png" href="icon-192.png" />
   <link rel="manifest" href="manifest.json" />
   <link id="apple-icon-link" rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
 </head>
 <body>
 
@@ -276,17 +276,13 @@
       <strong id="onboarding-title" style="font-size:16px;">방 합류 설정</strong>
       <button class="icon-btn" id="close-onboarding-modal">✕</button>
     </div>
-    <p class="hint" id="onboarding-desc">이 방에서 사용할 내 닉네임과 근무 방식을 정해 합류하세요.</p>
+    <p class="hint" id="onboarding-desc">내 근무표 설정과 근무 기록을 그대로 가져와 방에 합류합니다. 닉네임만 확인해 주세요.</p>
     <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">내 닉네임</div>
     <div class="field-row">
-      <input type="text" id="onboarding-nickname" placeholder="예: 성준" />
+      <input type="text" id="onboarding-nickname" placeholder="예: 박재진" />
     </div>
-    <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">내 근무 방식</div>
-    <div class="seg-row" id="onboarding-mode-row">
-      <button type="button" class="seg-btn active" data-omode="fixed">고정근무</button>
-      <button type="button" class="seg-btn" data-omode="flexible">변동근무</button>
-    </div>
-    <button type="button" class="primary-btn" id="confirm-onboarding-btn">이 이름으로 방에 합류</button>
+    <div id="onboarding-profile-summary" class="sub-panel" style="margin-bottom:12px;font-size:12.5px;font-weight:700;color:#334155;"></div>
+    <button type="button" class="primary-btn" id="confirm-onboarding-btn">내 근무표로 방에 합류</button>
   </div>
 </div>
 
@@ -305,6 +301,6 @@
   </div>
 </div>
 
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
