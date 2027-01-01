@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v3";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v3";
+const MY_DATA_KEY = "myschedule_personal_v4";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v4";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -68,7 +68,6 @@ let personal = {
   manualShifts: {},
   events: [],
   offTheme: "pink",
-  pin: "",
   showMutual: "1",
   customUrl: ""
 };
@@ -104,7 +103,7 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v3_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v4_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
@@ -126,17 +125,13 @@ function upsertRoomIndex(entry) {
 }
 
 function savePersonalLocal() {
-  personal.pin = "";
   localStorage.setItem(MY_DATA_KEY, JSON.stringify(personal));
 }
 
 function loadPersonalLocal() {
   try {
     const raw = localStorage.getItem(MY_DATA_KEY);
-    if (raw) {
-      personal = { ...personal, ...JSON.parse(raw) };
-      personal.pin = "";
-    }
+    if (raw) personal = { ...personal, ...JSON.parse(raw) };
   } catch (e) {}
 }
 
@@ -220,8 +215,10 @@ function setupAppIcon() {
     ctx.bezierCurveTo(144, 62, 138, 102, 90, 134);
     ctx.stroke();
     const pngUrl = c.toDataURL("image/png");
-    document.getElementById("favicon-link").href = pngUrl;
-    document.getElementById("apple-icon-link").href = pngUrl;
+    const fav = document.getElementById("favicon-link");
+    const appIcon = document.getElementById("apple-icon-link");
+    if (fav) fav.href = pngUrl;
+    if (appIcon) appIcon.href = pngUrl;
   } catch (e) {}
 }
 
@@ -231,6 +228,7 @@ function getBaseScriptUrl() {
 
 function setSaveBtn(mode, text) {
   const btn = document.getElementById("save-sync-btn");
+  if (!btn) return;
   btn.className = "save-btn " + (mode || "");
   btn.textContent = text;
 }
@@ -337,8 +335,7 @@ async function syncSaveAll() {
           myName: personal.name,
           workMode: personal.workMode,
           fixedType: personal.fixedType,
-          team: personal.team,
-          pin: ""
+          team: personal.team
         }
       })
     });
@@ -391,28 +388,36 @@ async function pullCurrentView() {
 function renderAll() {
   const inSharedRoom = Boolean(ui.activeRoomId);
 
-  document.getElementById("header-sub-pill").textContent = inSharedRoom
-    ? `${roomData.roomTitle} (${roomData.members.length}명)`
-    : `${personal.name} · ${getWorkModeLabel()}`;
+  const subPill = document.getElementById("header-sub-pill");
+  if (subPill) {
+    subPill.textContent = inSharedRoom
+      ? `${roomData.roomTitle} (${roomData.members.length}명)`
+      : `${personal.name} · ${getWorkModeLabel()}`;
+  }
 
   const banner = document.getElementById("room-banner");
-  if (inSharedRoom && ui.mainTab !== "rooms") {
-    banner.classList.remove("hidden");
-    document.getElementById("room-banner-title").textContent =
-      `${roomData.roomTitle} (${roomData.members.join("·")})`;
-    const joinBtn = document.getElementById("join-room-btn");
-    joinBtn.classList.toggle("hidden", roomData.members.includes(personal.name));
-  } else {
-    banner.classList.add("hidden");
+  if (banner) {
+    if (inSharedRoom && ui.mainTab !== "rooms") {
+      banner.classList.remove("hidden");
+      document.getElementById("room-banner-title").textContent =
+        `${roomData.roomTitle} (${roomData.members.join("·")})`;
+      const joinBtn = document.getElementById("join-room-btn");
+      if (joinBtn) joinBtn.classList.toggle("hidden", roomData.members.includes(personal.name));
+    } else {
+      banner.classList.add("hidden");
+    }
   }
 
   const showCal = (ui.mainTab === "my") || (ui.mainTab === "rooms" && inSharedRoom);
   const showRooms = (ui.mainTab === "rooms" && !inSharedRoom);
   const showSettings = (ui.mainTab === "settings");
 
-  document.getElementById("view-calendar").classList.toggle("hidden", !showCal);
-  document.getElementById("view-rooms").classList.toggle("hidden", !showRooms);
-  document.getElementById("view-settings").classList.toggle("hidden", !showSettings);
+  const viewCal = document.getElementById("view-calendar");
+  const viewRooms = document.getElementById("view-rooms");
+  const viewSettings = document.getElementById("view-settings");
+  if (viewCal) viewCal.classList.toggle("hidden", !showCal);
+  if (viewRooms) viewRooms.classList.toggle("hidden", !showRooms);
+  if (viewSettings) viewSettings.classList.toggle("hidden", !showSettings);
 
   document.querySelectorAll(".nav-item").forEach((b) => {
     b.classList.toggle("active", b.dataset.tab === ui.mainTab);
@@ -435,7 +440,7 @@ function renderCalendar() {
   const pillsEl = document.getElementById("people-pills");
   pillsEl.innerHTML = members.slice(0, 4).map((m, idx) => {
     const isMe = m === personal.name;
-    return `<button class="person-pill ${isMe ? "me" : ""}" data-pidx="${idx}">${isMe ? "❄️" : "🌸"} ${escapeHtml(m)}</button>`;
+    return `<button type="button" class="person-pill ${isMe ? "me" : ""}" data-pidx="${idx}">${isMe ? "❄️" : "🌸"} ${escapeHtml(m)}</button>`;
   }).join("");
   pillsEl.querySelectorAll(".person-pill").forEach((b) => {
     b.onclick = () => showStats(Number(b.dataset.pidx));
@@ -614,7 +619,7 @@ function renderDetailCard() {
         ? (personal.manualShifts[ds] || "")
         : ((roomData.memberShifts[mem] && roomData.memberShifts[mem][ds]) || "");
       const chips = opts.map((opt) =>
-        `<button class="opt-btn ${cur === opt ? "active" : ""}" data-m="${escapeHtml(mem)}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
+        `<button type="button" class="opt-btn ${cur === opt ? "active" : ""}" data-m="${escapeHtml(mem)}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
       ).join("");
       return `<div class="editor-row"><span class="editor-label">${escapeHtml(mem)}</span><div class="chip-group">${chips}</div></div>`;
     }).join("");
@@ -648,7 +653,7 @@ function renderDetailCard() {
     ? dayEvents.map((ev) => `
         <div class="event-item">
           <span>📅 ${escapeHtml(ev.title)}${ev.time ? ` (${escapeHtml(ev.time)})` : ""}</span>
-          <button class="del-ev" data-del="${ev.id}">✕</button>
+          <button type="button" class="del-ev" data-del="${ev.id}">✕</button>
         </div>
       `).join("")
     : `<div style="font-size:12.5px;color:#94A3B8;padding:2px 2px 4px;">등록된 일정이 없습니다.</div>`;
@@ -683,8 +688,8 @@ function renderRoomsTab() {
         <div class="room-box-sub">${escapeHtml((r.members || []).join(" · "))} (${(r.members || []).length}명)</div>
       </div>
       <div class="room-box-actions">
-        <button class="share-mini-btn" data-share="${escapeHtml(r.id)}">초대</button>
-        <button class="enter-pill" data-enter="${escapeHtml(r.id)}">입장 ›</button>
+        <button type="button" class="share-mini-btn" data-share="${escapeHtml(r.id)}">초대</button>
+        <button type="button" class="enter-pill" data-enter="${escapeHtml(r.id)}">입장 ›</button>
       </div>
     </div>
   `).join("");
@@ -735,8 +740,6 @@ function renderSettingsTab() {
   document.querySelectorAll("#theme-buttons .seg-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.theme === personal.offTheme);
   });
-  const pinInput = document.getElementById("inp-pin");
-  if (pinInput) pinInput.value = "";
   document.getElementById("inp-script-url").value = SCRIPT_URL || personal.customUrl || "";
 }
 
@@ -758,16 +761,18 @@ function showStats(pidx) {
   document.getElementById("stat-modal").classList.remove("hidden");
 }
 
+function closeStatModal() {
+  const modal = document.getElementById("stat-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
 /* Bottom Navigation */
 document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.onclick = () => {
+    closeStatModal();
     const tab = btn.dataset.tab;
     ui.mainTab = tab;
-    if (tab === "my") {
-      ui.activeRoomId = null;
-    } else if (tab === "rooms") {
-      ui.activeRoomId = null;
-    }
+    ui.activeRoomId = null;
     renderAll();
   };
 });
@@ -878,15 +883,6 @@ document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
   };
 });
 
-const savePinBtn = document.getElementById("save-pin-btn");
-if (savePinBtn) {
-  savePinBtn.onclick = () => {
-    personal.pin = "";
-    savePersonalLocal();
-    alert("비밀번호 잠금 기능은 비활성화되어 있습니다.");
-  };
-}
-
 document.getElementById("save-url-btn").onclick = () => {
   personal.customUrl = document.getElementById("inp-script-url").value.trim();
   savePersonalLocal();
@@ -923,12 +919,12 @@ document.getElementById("event-form").onsubmit = (e) => {
 
 document.getElementById("save-sync-btn").onclick = () => syncSaveAll();
 document.getElementById("refresh-btn").onclick = () => pullCurrentView();
-document.getElementById("close-stat-modal").onclick = () => document.getElementById("stat-modal").classList.add("hidden");
+document.getElementById("close-stat-modal").onclick = closeStatModal;
+document.getElementById("stat-modal").onclick = (e) => {
+  if (e.target.id === "stat-modal") closeStatModal();
+};
 
-/* Init (PIN lock disabled) */
-const lockScreenEl = document.getElementById("lock-screen");
-if (lockScreenEl) lockScreenEl.classList.add("hidden");
-
+/* Init */
 setupAppIcon();
 loadPersonalLocal();
 applyTheme();
