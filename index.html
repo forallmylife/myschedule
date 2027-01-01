@@ -10,7 +10,7 @@
   <title>나의 일정</title>
   <link id="favicon-link" rel="icon" type="image/png" />
   <link id="apple-icon-link" rel="apple-touch-icon" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
 
@@ -63,7 +63,7 @@
         </div>
         <div class="toggle-wrap" id="touch-toggle-wrap">
           <span>터치</span>
-          <div class="switch on" id="touch-switch"></div>
+          <div class="switch" id="touch-switch"></div>
         </div>
       </div>
     </div>
@@ -102,7 +102,6 @@
 
     <div class="section-card">
       <div class="section-title">새 공유 방 만들기</div>
-      <p class="hint">원하는 조합(A+B, A+C, A+B+C+D)의 방을 만들고 초대 링크를 공유하세요.</p>
       <div class="field-row">
         <input type="text" id="new-room-title" placeholder="방 이름 (예: 재진·정현·성준)" />
       </div>
@@ -124,13 +123,13 @@
 
       <div class="seg-row" id="work-mode-tabs">
         <button class="seg-btn active" data-wmode="fixed">고정근무</button>
-        <button class="seg-btn" data-wmode="flexible">유연근무 (수동 터치)</button>
+        <button class="seg-btn" data-wmode="flexible">변동근무</button>
       </div>
 
       <div id="fixed-panel" class="sub-panel">
         <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:7px;">고정근무 유형 선택</div>
         <div class="seg-row" style="margin-bottom:8px;">
-          <button class="seg-btn active" data-ftype="dangbibi">당비비 (1~3팀)</button>
+          <button class="seg-btn active" data-ftype="dangbibi">당비비</button>
           <button class="seg-btn" data-ftype="9to6">9-6 근무 (주말휴무)</button>
         </div>
 
@@ -139,7 +138,7 @@
           <div class="seg-row cols-3">
             <button class="seg-btn" data-team="team1">1팀</button>
             <button class="seg-btn" data-team="team2">2팀</button>
-            <button class="seg-btn" data-team="team3">3팀 (기본)</button>
+            <button class="seg-btn" data-team="team3">3팀</button>
           </div>
         </div>
 
@@ -149,9 +148,9 @@
       </div>
 
       <div id="flexible-panel" class="sub-panel hidden">
-        <div style="font-size:12.5px;font-weight:800;color:#0F172A;margin-bottom:4px;">유연근무 수동 터치 모드</div>
+        <div style="font-size:12.5px;font-weight:800;color:#0F172A;margin-bottom:4px;">변동근무 수동 터치 모드</div>
         <p class="hint" style="margin:0;">
-          자동 주기 없이 <strong>첫 번째 탭(달력)에서 날짜를 터치할 때마다 D → E → N → off 순서로 직접 입력</strong>하여 저장합니다.
+          자동 주기 없이 <strong>첫 번째 탭(내 근무표)에서 날짜를 터치할 때마다 D → E → N → off 순서로 직접 입력</strong>하여 저장합니다.
         </p>
       </div>
 
@@ -212,6 +211,6 @@
   </div>
 </div>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
