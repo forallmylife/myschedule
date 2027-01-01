@@ -550,7 +550,7 @@
     </div>
   </div>
 
-  <!-- Join Room Banner (shown if my profile name is not yet in this room) -->
+  <!-- Join Room Banner -->
   <div id="join-banner" class="join-banner hidden">
     <span id="join-banner-text">내 프로필로 이 방에 합류할까요?</span>
     <button id="join-room-btn" class="join-btn">내 프로필 합류</button>
@@ -1135,7 +1135,6 @@
     const n2 = members[1] || "박재진";
     const showMutual = isMutualHighlightOn();
 
-    // Join banner check
     const joinBanner = document.getElementById("join-banner");
     if (myProfile.name && !members.includes(myProfile.name)) {
       joinBanner.classList.remove("hidden");
@@ -1273,7 +1272,6 @@
     document.getElementById("detail-title").textContent =
       `${m}월 ${d}일 (${dowName})${holiday} · ${summary.offCount}/${summary.total} 휴무${summary.isMutual ? " (전원 일치) ★" : ""}`;
 
-    // Member Status Rows (with lock indicator on others)
     const rowsEl = document.getElementById("member-rows");
     rowsEl.innerHTML = members.map((member, idx) => {
       const st = getMemberShift(member, ds, idx);
@@ -1480,9 +1478,12 @@
 
   document.getElementById("copy-invite-btn").onclick = async () => {
     const link = buildRoomUrl(state.roomId);
-    try { await navigator.clipboard.writeText(link); alert("초대 링크를 복사했습니다:
-" + link); }
-    catch (e) { prompt("아래 링크를 복사하세요", link); }
+    try {
+      await navigator.clipboard.writeText(link);
+      alert("초대 링크를 복사했습니다:\n" + link);
+    } catch (e) {
+      prompt("아래 링크를 복사하세요", link);
+    }
   };
 
   document.getElementById("create-room-btn").onclick = () => {
