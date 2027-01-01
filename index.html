@@ -10,18 +10,9 @@
   <title>나의 일정</title>
   <link id="favicon-link" rel="icon" type="image/png" />
   <link id="apple-icon-link" rel="apple-touch-icon" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
-
-
-  <div style="font-size:18px;font-weight:800;">나의 일정</div>
-  <div id="lock-msg" style="font-size:13px;color:#64748B;margin-top:4px;">비밀번호 4자리를 입력하세요</div>
-  <div class="pin-dots" id="pin-dots">
-    <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
-  </div>
-  <div class="keypad" id="keypad"></div>
-</div>
 
 <div class="app">
   <!-- Top Bar -->
@@ -34,7 +25,7 @@
       </div>
       <div class="brand-col">
         <span class="brand-title">나의 일정</span>
-        <span id="header-sub-pill" class="sub-pill">내 근무표 · 당비비 (기본)</span>
+        <span id="header-sub-pill" class="sub-pill">박재진 · 고정근무 · 당비비 (3팀)</span>
       </div>
     </div>
     <div class="sync-box">
@@ -185,14 +176,6 @@
     </div>
 
     <div class="section-card">
-      <div class="section-title">4자리 비밀번호 잠금</div>
-      <div class="field-row">
-        <input type="password" inputmode="numeric" maxlength="4" id="inp-pin" placeholder="숫자 4자리 (비우면 해제)" />
-      </div>
-      <button class="primary-btn" id="save-pin-btn">비밀번호 적용</button>
-    </div>
-
-    <div class="section-card">
       <div class="section-title">구글 시트 동기화</div>
       <div class="field-row">
         <input type="url" id="inp-script-url" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -209,7 +192,7 @@
     </button>
     <button class="nav-item" data-tab="rooms">
       <span class="nav-icon">🤍</span>
-      <span>일정 참여하기</span>
+      <span>공유 방</span>
     </button>
     <button class="nav-item" data-tab="settings">
       <span class="nav-icon">⚙️</span>
@@ -229,6 +212,6 @@
   </div>
 </div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
