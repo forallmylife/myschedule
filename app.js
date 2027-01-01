@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v7";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v7";
+const MY_DATA_KEY = "myschedule_personal_v8";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v8";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -109,7 +109,7 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v7_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v8_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
@@ -551,6 +551,16 @@ function renderAll() {
   updateSaveBtn();
 }
 
+function applyCalendarSizing(inRoom, memberCount) {
+  const grid = document.getElementById("cal-grid");
+  if (!grid) return;
+  const count = inRoom ? memberCount : 1;
+  const heights = { 1: 86, 2: 86, 3: 108, 4: 130, 5: 152 };
+  const minH = (inRoom && count >= 6) ? 104 : (heights[count] || 86);
+  document.documentElement.style.setProperty("--cell-min-h", minH + "px");
+  grid.classList.toggle("dense-room", inRoom && count >= 4 && count <= 5);
+}
+
 function renderCalendar() {
   const inRoom = Boolean(ui.activeRoomId);
   const members = inRoom ? roomData.members : [personal.name];
@@ -558,6 +568,7 @@ function renderCalendar() {
   const showMutual = personal.showMutual !== "0";
   const isFlexible = (personal.workMode === "flexible");
 
+  applyCalendarSizing(inRoom, members.length);
   document.getElementById("month-label").textContent = `${ui.year}년 ${ui.month}월`;
 
   const pillsEl = document.getElementById("people-pills");
@@ -571,7 +582,7 @@ function renderCalendar() {
 
   document.getElementById("legend-names").textContent = !inRoom
     ? (isFlexible ? "변동근무 · 터치 입력 후 상단 저장" : "길게 누르면 휴가 · 상단 저장 버튼으로 반영")
-    : (isCouple ? `위 ${members[0]} · 아래 ${members[1]}` : `${members.length}명 전원 휴무 ★ 강조`);
+    : (members.length <= 5 ? `${members.length}인 동일 서식 · 자동 높이` : `${members.length}명 전원 휴무 ★ 강조`);
 
   document.getElementById("mutual-toggle-wrap").classList.toggle("hidden", !inRoom);
   document.getElementById("mutual-switch").classList.toggle("on", showMutual);
@@ -640,15 +651,13 @@ function renderCalendar() {
       b.className = "badge " + badgeClass(st);
       b.textContent = st || "-";
       cell.appendChild(b);
-    } else if (isCouple) {
-      const b1 = document.createElement("div");
-      b1.className = "badge " + badgeClass(statuses[0]);
-      b1.textContent = statuses[0] || "-";
-      const b2 = document.createElement("div");
-      b2.className = "badge " + badgeClass(statuses[1]);
-      b2.textContent = statuses[1] || "-";
-      cell.appendChild(b1);
-      cell.appendChild(b2);
+    } else if (members.length <= 5) {
+      statuses.forEach((st) => {
+        const b = document.createElement("div");
+        b.className = "badge " + badgeClass(st);
+        b.textContent = st || "-";
+        cell.appendChild(b);
+      });
     } else if (offCount > 0) {
       const sumB = document.createElement("div");
       sumB.className = "badge " + (isMutual ? "b-all" : "b-part");
