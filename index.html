@@ -10,7 +10,7 @@
   <title>나의 일정</title>
   <link id="favicon-link" rel="icon" type="image/png" />
   <link id="apple-icon-link" rel="apple-touch-icon" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
 
@@ -108,6 +108,16 @@
       <div class="field-row">
         <input type="text" id="new-room-members" placeholder="참여자 (예: 박재진, 정현, 성준)" />
       </div>
+      <div class="color-picker-row" id="new-room-colors">
+        <span style="font-size:12px;font-weight:700;color:#475569;">방 색상</span>
+        <div class="color-dots">
+          <button type="button" class="c-dot active" data-rcolor="pink" style="background:#F472B6;" title="핑크"></button>
+          <button type="button" class="c-dot" data-rcolor="blue" style="background:#3B82F6;" title="블루"></button>
+          <button type="button" class="c-dot" data-rcolor="mint" style="background:#10B981;" title="민트"></button>
+          <button type="button" class="c-dot" data-rcolor="amber" style="background:#F59E0B;" title="앰버"></button>
+          <button type="button" class="c-dot" data-rcolor="purple" style="background:#8B5CF6;" title="퍼플"></button>
+        </div>
+      </div>
       <button class="primary-btn" id="create-room-btn">새 방 만들고 입장하기</button>
     </div>
   </div>
@@ -116,7 +126,7 @@
   <div id="view-settings" class="page-pad hidden">
     <div class="section-card">
       <div class="section-title">내 프로필 & 근무표 설정</div>
-      <p class="hint">첫 번째 탭(내 근무표)과 모든 공유 방에 자동으로 연동되는 내 근무 방식을 설정합니다.</p>
+      <p class="hint">첫 번째 탭(내 근무표)과 모든 공유 방에 자동으로 연동되는 내 근무 방식을 설정합니다. 날짜칸을 길게 누르면 휴가로 전환됩니다.</p>
       <div class="field-row">
         <input type="text" id="inp-my-name" placeholder="내 이름 (예: 박재진)" />
       </div>
@@ -155,6 +165,14 @@
       </div>
 
       <button class="primary-btn" id="save-profile-btn">근무 설정 저장 및 첫 번째 탭에 반영</button>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">개인 메모 공유 설정</div>
+      <div class="setting-row">
+        <span>첫 번째 탭(내 근무표) 메모를 공유 방에도 함께 표시</span>
+        <div class="switch" id="setting-share-memo-switch" style="cursor:pointer;"></div>
+      </div>
     </div>
 
     <div class="section-card">
@@ -211,6 +229,32 @@
   </div>
 </div>
 
-<script src="app.js?v=5"></script>
+<!-- Room Edit Modal -->
+<div id="room-edit-modal" class="overlay hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;">방 설정 및 나가기</strong>
+      <button class="icon-btn" id="close-room-edit-modal">✕</button>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">방 제목 변경</div>
+    <div class="field-row">
+      <input type="text" id="edit-room-title-input" placeholder="방 제목 입력" />
+    </div>
+    <div class="color-picker-row" id="edit-room-colors" style="margin-bottom:12px;">
+      <span style="font-size:12px;font-weight:700;color:#475569;">방 카드 색상</span>
+      <div class="color-dots">
+        <button type="button" class="c-dot" data-ercolor="pink" style="background:#F472B6;"></button>
+        <button type="button" class="c-dot" data-ercolor="blue" style="background:#3B82F6;"></button>
+        <button type="button" class="c-dot" data-ercolor="mint" style="background:#10B981;"></button>
+        <button type="button" class="c-dot" data-ercolor="amber" style="background:#F59E0B;"></button>
+        <button type="button" class="c-dot" data-ercolor="purple" style="background:#8B5CF6;"></button>
+      </div>
+    </div>
+    <button class="primary-btn" id="save-room-edit-btn" style="margin-bottom:10px;">변경사항 저장</button>
+    <button class="danger-btn" id="leave-room-btn">방 나가기</button>
+  </div>
+</div>
+
+<script src="app.js?v=6"></script>
 </body>
 </html>
