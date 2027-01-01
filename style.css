@@ -8,6 +8,7 @@
   --off-bg: #FCE7F3;
   --off-text: #BE185D;
   --mutual-bg: rgba(244, 114, 182, 0.16);
+  --cell-min-h: 86px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -71,7 +72,10 @@ body { padding-bottom: 84px; }
   font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 8px; cursor: pointer; white-space: nowrap;
 }
 
-.month-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; gap: 6px; }
+.month-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px 6px; gap: 6px; flex-wrap: wrap;
+}
 .month-nav { display: flex; align-items: center; gap: 6px; }
 .nav-arrow {
   width: 28px; height: 28px; border: none; background: #F1F5F9;
@@ -82,7 +86,7 @@ body { padding-bottom: 84px; }
   font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px;
   border: 1px solid var(--border); background: #FFFFFF; color: #334155; cursor: pointer;
 }
-.people-pills { display: flex; gap: 4px; overflow-x: auto; max-width: 195px; }
+.people-pills { display: flex; gap: 4px; flex-wrap: wrap; max-width: 100%; }
 .person-pill {
   font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
   border: 1px solid var(--border); background: #FFFFFF; color: #1E293B; cursor: pointer; white-space: nowrap;
@@ -113,9 +117,9 @@ body { padding-bottom: 84px; }
 
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 6px; }
 .day-cell {
-  min-height: 86px; padding: 5px 2px 4px; border-bottom: 1px solid #E2E8F0; border-right: 1px solid #F1F5F9;
-  display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; position: relative;
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  min-height: var(--cell-min-h); padding: 5px 2px 4px; border-bottom: 1px solid #E2E8F0; border-right: 1px solid #F1F5F9;
+  display: flex; flex-direction: column; align-items: center; gap: 2.5px; cursor: pointer; position: relative;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: min-height 0.18s ease;
 }
 .day-cell:nth-child(7n) { border-right: none; }
 .day-cell.mutual-off { background: var(--mutual-bg); }
@@ -130,16 +134,17 @@ body { padding-bottom: 84px; }
 .day-num.other { color: #94A3B8; font-weight: 500; }
 
 .badge {
-  width: 100%; max-width: 46px; height: 20px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center; letter-spacing: -0.2px; padding: 0 3px;
+  width: 100%; max-width: 54px; height: 19px; border-radius: 999px; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; letter-spacing: -0.25px; padding: 0 3px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.cal-grid.dense-room .badge { height: 17px; font-size: 9.2px; max-width: 58px; }
 .b-D { background: #FEF3C7; color: #B45309; }
 .b-E { background: #DBEAFE; color: #1D4ED8; }
 .b-N { background: #1E293B; color: #FFFFFF; }
 .b-off { background: var(--off-bg); color: var(--off-text); }
-.b-all { background: #EC4899; color: #FFFFFF; }
-.b-part { background: #DBEAFE; color: #1E40AF; }
+.b-all { background: #EC4899; color: #FFFFFF; max-width: 58px; font-size: 10px; }
+.b-part { background: #DBEAFE; color: #1E40AF; max-width: 58px; font-size: 10px; }
 .b-work { background: #F1F5F9; color: #334155; }
 .b-empty { background: transparent; color: #CBD5E1; font-weight: 600; }
 
@@ -162,7 +167,7 @@ body { padding-bottom: 84px; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 7px 10px; border-radius: 9px; background: #F8FAFC; font-size: 13px; font-weight: 700;
 }
-.status-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.status-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
 .shift-editor { background: #F1F5F9; border-radius: 10px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
 .editor-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 .editor-label { font-size: 12px; font-weight: 800; color: #0F172A; min-width: 58px; }
