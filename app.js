@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v4";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v4";
+const MY_DATA_KEY = "myschedule_personal_v5";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v5";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -62,9 +62,9 @@ let todayCache = getTodayParts();
 
 let personal = {
   name: "박재진",
-  workMode: "fixed",
-  fixedType: "dangbibi",
-  team: "team3",
+  workMode: "fixed",      // "fixed" | "flexible" (변동근무)
+  fixedType: "dangbibi",  // "dangbibi" | "9to6"
+  team: "team3",          // "team1" | "team2" | "team3"
   manualShifts: {},
   events: [],
   offTheme: "pink",
@@ -78,7 +78,7 @@ let ui = {
   year: todayCache.year,
   month: todayCache.month,
   selectedDate: todayCache.str,
-  touchMode: true,
+  touchMode: false,       // 변동근무일 때만 활성화 가능
   editorOpen: false
 };
 
@@ -103,7 +103,7 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v4_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v5_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
@@ -133,6 +133,7 @@ function loadPersonalLocal() {
     const raw = localStorage.getItem(MY_DATA_KEY);
     if (raw) personal = { ...personal, ...JSON.parse(raw) };
   } catch (e) {}
+  ui.touchMode = (personal.workMode === "flexible");
 }
 
 function saveRoomLocal() {
@@ -169,6 +170,41 @@ function loadRoomLocal(roomId) {
       team: personal.team
     };
   }
+}
+
+// Sync personal manualShifts & profile into all locally stored rooms
+function propagatePersonalToAllRooms() {
+  if (!personal.name) return;
+  const rooms = loadRoomsIndex();
+  rooms.forEach((r) => {
+    try {
+      const raw = localStorage.getItem(storageKeyForRoom(r.id));
+      let rd = raw
+        ? JSON.parse(raw)
+        : {
+            roomId: r.id,
+            roomTitle: r.title,
+            members: r.members || [personal.name],
+            memberShifts: r.id === DEFAULT_COUPLE_ROOM ? { "정현": { ...DEFAULT_SHIFTS_JH } } : {},
+            memberProfiles: {},
+            events: []
+          };
+      if (!rd.memberShifts) rd.memberShifts = {};
+      if (!rd.memberProfiles) rd.memberProfiles = {};
+      if (Array.isArray(rd.members) && rd.members.includes(personal.name)) {
+        rd.memberShifts[personal.name] = { ...personal.manualShifts };
+        rd.memberProfiles[personal.name] = {
+          workMode: personal.workMode,
+          fixedType: personal.fixedType,
+          team: personal.team
+        };
+        localStorage.setItem(storageKeyForRoom(r.id), JSON.stringify(rd));
+        if (ui.activeRoomId === r.id) {
+          roomData = rd;
+        }
+      }
+    } catch (e) {}
+  });
 }
 
 function isDirty() {
@@ -299,18 +335,23 @@ function badgeClass(st) {
 }
 
 function getWorkModeLabel() {
-  if (personal.workMode === "flexible") return "유연근무 (수동 터치)";
+  if (personal.workMode === "flexible") return "변동근무 (수동 터치)";
   if (personal.fixedType === "9to6") return "고정근무 · 9-6";
   const tName = personal.team === "team1" ? "1팀" : personal.team === "team2" ? "2팀" : "3팀";
   return `고정근무 · 당비비 (${tName})`;
 }
 
 async function syncSaveAll() {
+  // 저장 시 내 근무표의 터치 기능 자동 비활성화 및 모든 공유방에 내 스케줄 반영
+  ui.touchMode = false;
   savePersonalLocal();
+  propagatePersonalToAllRooms();
   if (ui.activeRoomId) saveRoomLocal();
+
   const base = getBaseScriptUrl();
   if (!base) {
     clearDirty();
+    renderAll();
     setSaveBtn("ok", "저장됨 ✓");
     return;
   }
@@ -318,19 +359,19 @@ async function syncSaveAll() {
   isSaving = true;
   setSaveBtn("busy", "저장 중...");
   try {
-    const targetRoom = ui.activeRoomId || `personal_${personal.name || "user"}`;
     const sep = base.includes("?") ? "&" : "?";
-    const res = await fetch(`${base}${sep}room=${encodeURIComponent(targetRoom)}`, {
+    const personalRoomId = `personal_${personal.name || "user"}`;
+
+    // 1. Save personal schedule
+    const resPersonal = await fetch(`${base}${sep}room=${encodeURIComponent(personalRoomId)}`, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         action: "batchSave",
-        roomId: targetRoom,
-        memberShifts: ui.activeRoomId
-          ? { ...dirty.roomShifts, [personal.name]: { ...dirty.personalShifts } }
-          : { [personal.name]: { ...dirty.personalShifts } },
-        addedEvents: Object.values(ui.activeRoomId ? dirty.roomEventsAdded : dirty.personalEventsAdded),
-        deletedEventIds: Object.keys(ui.activeRoomId ? dirty.roomEventsDeleted : dirty.personalEventsDeleted),
+        roomId: personalRoomId,
+        memberShifts: { [personal.name]: { ...personal.manualShifts } },
+        addedEvents: Object.values(dirty.personalEventsAdded),
+        deletedEventIds: Object.keys(dirty.personalEventsDeleted),
         config: {
           myName: personal.name,
           workMode: personal.workMode,
@@ -339,16 +380,38 @@ async function syncSaveAll() {
         }
       })
     });
-    const json = await res.json();
+    const jsonPersonal = await resPersonal.json();
+
+    // 2. Also sync my updated shifts to all joined shared rooms on server
+    const rooms = loadRoomsIndex();
+    for (const r of rooms) {
+      const isCurrentActive = (ui.activeRoomId === r.id);
+      await fetch(`${base}${sep}room=${encodeURIComponent(r.id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "batchSave",
+          roomId: r.id,
+          memberShifts: { [personal.name]: { ...personal.manualShifts } },
+          addedEvents: isCurrentActive ? Object.values(dirty.roomEventsAdded) : [],
+          deletedEventIds: isCurrentActive ? Object.keys(dirty.roomEventsDeleted) : [],
+          config: {}
+        })
+      });
+    }
+
     isSaving = false;
-    if (json && json.ok) {
+    if (jsonPersonal && jsonPersonal.ok) {
       clearDirty();
+      renderAll();
       setSaveBtn("ok", "저장됨 ✓");
     } else {
+      renderAll();
       setSaveBtn("err", "저장 실패");
     }
   } catch (e) {
     isSaving = false;
+    renderAll();
     setSaveBtn("err", "저장 실패");
   }
 }
@@ -364,7 +427,13 @@ async function pullCurrentView() {
     const json = await res.json();
     if (json && json.ok && json.data) {
       if (ui.activeRoomId) {
-        if (json.data.memberShifts) roomData.memberShifts = { ...roomData.memberShifts, ...json.data.memberShifts };
+        if (json.data.memberShifts) {
+          roomData.memberShifts = { ...roomData.memberShifts, ...json.data.memberShifts };
+          // 항상 내 최신 첫 번째 탭 스케줄 우선 유지
+          if (personal.name) {
+            roomData.memberShifts[personal.name] = { ...personal.manualShifts };
+          }
+        }
         if (json.data.events) roomData.events = json.data.events;
         saveRoomLocal();
       } else {
@@ -373,6 +442,7 @@ async function pullCurrentView() {
         }
         if (json.data.events) personal.events = json.data.events;
         savePersonalLocal();
+        propagatePersonalToAllRooms();
       }
       clearDirty();
       renderAll();
@@ -434,6 +504,7 @@ function renderCalendar() {
   const members = inRoom ? roomData.members : [personal.name];
   const isCouple = inRoom && members.length === 2;
   const showMutual = personal.showMutual !== "0";
+  const isFlexible = (personal.workMode === "flexible");
 
   document.getElementById("month-label").textContent = `${ui.year}년 ${ui.month}월`;
 
@@ -447,12 +518,25 @@ function renderCalendar() {
   });
 
   document.getElementById("legend-names").textContent = !inRoom
-    ? (personal.workMode === "flexible" ? "날짜 터치로 D → E → N → off 입력" : `${getWorkModeLabel()} 자동 표시`)
+    ? (isFlexible ? "변동근무 · 터치 스위치로 날짜별 입력" : `${getWorkModeLabel()} 자동 표시`)
     : (isCouple ? `위 ${members[0]} · 아래 ${members[1]}` : `${members.length}명 전원 휴무 ★ 강조`);
 
+  // 겹침 스위치는 공유 방에서만, 터치 스위치는 첫 번째 탭(내 근무표) + 변동근무 설정일 때만 표시
   document.getElementById("mutual-toggle-wrap").classList.toggle("hidden", !inRoom);
   document.getElementById("mutual-switch").classList.toggle("on", showMutual);
+
+  const touchWrap = document.getElementById("touch-toggle-wrap");
+  const showTouchSwitch = (!inRoom && isFlexible);
+  touchWrap.classList.toggle("hidden", !showTouchSwitch);
+  if (!showTouchSwitch) ui.touchMode = false;
   document.getElementById("touch-switch").classList.toggle("on", ui.touchMode);
+
+  // 공유 방에서는 근무 수정 버튼 숨김 (각자 첫 번째 탭에서 수정·저장 후 반영)
+  const editToggleBtn = document.getElementById("toggle-editor-btn");
+  if (editToggleBtn) {
+    editToggleBtn.classList.toggle("hidden", inRoom);
+    if (inRoom) ui.editorOpen = false;
+  }
 
   const daysInMonth = new Date(ui.year, ui.month, 0).getDate();
   const firstDow = new Date(ui.year, ui.month - 1, 1).getDay();
@@ -534,37 +618,16 @@ function renderCalendar() {
 
     cell.onclick = () => {
       ui.selectedDate = ds;
-      if (ui.touchMode) {
-        if (!inRoom) {
-          const cur = personal.manualShifts[ds] || "";
-          const pool = [...FLEX_CYCLE, ""];
-          const next = pool[(pool.indexOf(cur) + 1) % pool.length];
-          if (next) personal.manualShifts[ds] = next;
-          else delete personal.manualShifts[ds];
-          dirty.personalShifts[ds] = next;
-          savePersonalLocal();
-        } else {
-          const targetMem = members.includes(personal.name) ? personal.name : members[0];
-          if (targetMem === personal.name) {
-            const cur = personal.manualShifts[ds] || "";
-            const pool = [...FLEX_CYCLE, ""];
-            const next = pool[(pool.indexOf(cur) + 1) % pool.length];
-            if (next) personal.manualShifts[ds] = next;
-            else delete personal.manualShifts[ds];
-            dirty.personalShifts[ds] = next;
-            savePersonalLocal();
-          } else {
-            if (!roomData.memberShifts[targetMem]) roomData.memberShifts[targetMem] = {};
-            const cur = roomData.memberShifts[targetMem][ds] || "";
-            const pool = [...FLEX_CYCLE, ""];
-            const next = pool[(pool.indexOf(cur) + 1) % pool.length];
-            if (next) roomData.memberShifts[targetMem][ds] = next;
-            else delete roomData.memberShifts[targetMem][ds];
-            if (!dirty.roomShifts[targetMem]) dirty.roomShifts[targetMem] = {};
-            dirty.roomShifts[targetMem][ds] = next;
-            saveRoomLocal();
-          }
-        }
+      // 첫 번째 탭(내 근무표) + 변동근무 + 터치 스위치 ON 일 때만 터치로 근무 순환 변경
+      if (!inRoom && isFlexible && ui.touchMode) {
+        const cur = personal.manualShifts[ds] || "";
+        const pool = [...FLEX_CYCLE, ""];
+        const next = pool[(pool.indexOf(cur) + 1) % pool.length];
+        if (next) personal.manualShifts[ds] = next;
+        else delete personal.manualShifts[ds];
+        dirty.personalShifts[ds] = next;
+        savePersonalLocal();
+        propagatePersonalToAllRooms();
         updateSaveBtn();
       }
       renderAll();
@@ -600,47 +663,32 @@ function renderDetailCard() {
   rowsEl.innerHTML = members.map((mem, idx) => {
     const st = inRoom ? getRoomMemberShift(mem, ds, idx) : getMyShiftForDate(ds);
     const isMe = mem === personal.name;
-    const locked = inRoom && members.length >= 3 && !isMe;
     return `
-      <div class="member-row ${locked ? "locked" : ""}">
-        <span>${escapeHtml(mem)}${isMe ? " (나)" : ""}${locked ? " 🔒" : ""}</span>
+      <div class="member-row">
+        <span>${escapeHtml(mem)}${isMe ? " (나)" : ""}</span>
         <span class="status-pill ${badgeClass(st)}">${escapeHtml(st || "미입력")}</span>
       </div>
     `;
   }).join("");
 
   const editor = document.getElementById("shift-editor");
-  editor.classList.toggle("hidden", !ui.editorOpen);
-  if (ui.editorOpen) {
+  editor.classList.toggle("hidden", !ui.editorOpen || inRoom);
+  if (ui.editorOpen && !inRoom) {
     const opts = ["", "D", "E", "N", "off", "당", "비", "연차", "9-6"];
-    const editableMembers = members.filter((m) => !inRoom || members.length <= 2 || m === personal.name);
-    editor.innerHTML = editableMembers.map((mem) => {
-      const cur = mem === personal.name
-        ? (personal.manualShifts[ds] || "")
-        : ((roomData.memberShifts[mem] && roomData.memberShifts[mem][ds]) || "");
-      const chips = opts.map((opt) =>
-        `<button type="button" class="opt-btn ${cur === opt ? "active" : ""}" data-m="${escapeHtml(mem)}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
-      ).join("");
-      return `<div class="editor-row"><span class="editor-label">${escapeHtml(mem)}</span><div class="chip-group">${chips}</div></div>`;
-    }).join("");
+    const cur = personal.manualShifts[ds] || "";
+    const chips = opts.map((opt) =>
+      `<button type="button" class="opt-btn ${cur === opt ? "active" : ""}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
+    ).join("");
+    editor.innerHTML = `<div class="editor-row"><span class="editor-label">${escapeHtml(personal.name)}</span><div class="chip-group">${chips}</div></div>`;
 
     editor.querySelectorAll(".opt-btn").forEach((btn) => {
       btn.onclick = () => {
-        const mem = btn.dataset.m;
         const val = btn.dataset.v;
-        if (mem === personal.name) {
-          if (val) personal.manualShifts[ds] = val;
-          else delete personal.manualShifts[ds];
-          dirty.personalShifts[ds] = val;
-          savePersonalLocal();
-        } else {
-          if (!roomData.memberShifts[mem]) roomData.memberShifts[mem] = {};
-          if (val) roomData.memberShifts[mem][ds] = val;
-          else delete roomData.memberShifts[mem][ds];
-          if (!dirty.roomShifts[mem]) dirty.roomShifts[mem] = {};
-          dirty.roomShifts[mem][ds] = val;
-          saveRoomLocal();
-        }
+        if (val) personal.manualShifts[ds] = val;
+        else delete personal.manualShifts[ds];
+        dirty.personalShifts[ds] = val;
+        savePersonalLocal();
+        propagatePersonalToAllRooms();
         renderAll();
       };
     });
@@ -699,6 +747,8 @@ function renderRoomsTab() {
       const id = btn.dataset.enter;
       loadRoomLocal(id);
       ui.activeRoomId = id;
+      ui.touchMode = false;
+      ui.editorOpen = false;
       renderAll();
       pullCurrentView();
     };
@@ -773,6 +823,7 @@ document.querySelectorAll(".nav-item").forEach((btn) => {
     const tab = btn.dataset.tab;
     ui.mainTab = tab;
     ui.activeRoomId = null;
+    ui.editorOpen = false;
     renderAll();
   };
 });
@@ -787,6 +838,7 @@ document.getElementById("back-rooms-btn").onclick = () => {
 document.getElementById("join-room-btn").onclick = () => {
   if (!ui.activeRoomId || !personal.name) return;
   if (!roomData.members.includes(personal.name)) roomData.members.push(personal.name);
+  roomData.memberShifts[personal.name] = { ...personal.manualShifts };
   roomData.memberProfiles[personal.name] = {
     workMode: personal.workMode,
     fixedType: personal.fixedType,
@@ -818,7 +870,9 @@ document.getElementById("create-room-btn").onclick = () => {
     roomId: newId,
     roomTitle: title,
     members: members.length >= 2 ? members : [personal.name, "정현"],
-    memberShifts: {},
+    memberShifts: {
+      [personal.name]: { ...personal.manualShifts }
+    },
     memberProfiles: {
       [personal.name]: {
         workMode: personal.workMode,
@@ -829,6 +883,7 @@ document.getElementById("create-room-btn").onclick = () => {
     events: []
   };
   ui.activeRoomId = newId;
+  ui.touchMode = false;
   saveRoomLocal();
   document.getElementById("new-room-title").value = "";
   document.getElementById("new-room-members").value = "";
@@ -859,8 +914,10 @@ document.querySelectorAll("[data-team]").forEach((btn) => {
 
 document.getElementById("save-profile-btn").onclick = () => {
   personal.name = document.getElementById("inp-my-name").value.trim() || "박재진";
+  ui.touchMode = (personal.workMode === "flexible");
   dirty.personalConfig = true;
   savePersonalLocal();
+  propagatePersonalToAllRooms();
   ui.activeRoomId = null;
   ui.mainTab = "my";
   renderAll();
@@ -893,8 +950,16 @@ document.getElementById("save-url-btn").onclick = () => {
 document.getElementById("prev-month").onclick = () => { ui.month--; if (ui.month < 1) { ui.month = 12; ui.year--; } renderAll(); };
 document.getElementById("next-month").onclick = () => { ui.month++; if (ui.month > 12) { ui.month = 1; ui.year++; } renderAll(); };
 document.getElementById("today-btn").onclick = () => { todayCache = getTodayParts(); ui.year = todayCache.year; ui.month = todayCache.month; ui.selectedDate = todayCache.str; renderAll(); };
-document.getElementById("touch-toggle-wrap").onclick = () => { ui.touchMode = !ui.touchMode; renderAll(); };
-document.getElementById("toggle-editor-btn").onclick = () => { ui.editorOpen = !ui.editorOpen; renderDetailCard(); };
+document.getElementById("touch-toggle-wrap").onclick = () => {
+  if (ui.activeRoomId || personal.workMode !== "flexible") return;
+  ui.touchMode = !ui.touchMode;
+  renderAll();
+};
+document.getElementById("toggle-editor-btn").onclick = () => {
+  if (ui.activeRoomId) return;
+  ui.editorOpen = !ui.editorOpen;
+  renderDetailCard();
+};
 
 document.getElementById("event-form").onsubmit = (e) => {
   e.preventDefault();
@@ -927,6 +992,7 @@ document.getElementById("stat-modal").onclick = (e) => {
 /* Init */
 setupAppIcon();
 loadPersonalLocal();
+propagatePersonalToAllRooms();
 applyTheme();
 
 const urlRoom = getInitialRoomFromUrl();
@@ -934,6 +1000,7 @@ if (urlRoom) {
   loadRoomLocal(urlRoom);
   ui.activeRoomId = urlRoom;
   ui.mainTab = "rooms";
+  ui.touchMode = false;
 }
 
 renderAll();
