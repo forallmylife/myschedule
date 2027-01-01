@@ -42,17 +42,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px 10px;
+      padding: 12px 14px 10px;
       border-bottom: 1px solid #F1F5F9;
       position: sticky;
       top: 0;
       background: #FFFFFF;
       z-index: 20;
+      gap: 8px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
+      min-width: 0;
     }
     .app-icon {
       width: 30px;
@@ -64,19 +66,38 @@
       justify-content: center;
       flex-shrink: 0;
     }
+    .brand-col { display: flex; flex-direction: column; min-width: 0; }
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+    .room-chip {
+      border: none;
+      background: #F1F5F9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: fit-content;
+      max-width: 155px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
     }
     .sync-box {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
     .save-btn {
       height: 30px;
-      padding: 0 12px;
+      padding: 0 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #F1F5F9;
@@ -84,27 +105,12 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .save-btn.dirty {
-      background: #0F172A;
-      color: #FFFFFF;
-      border-color: #0F172A;
-    }
-    .save-btn.ok {
-      background: #ECFDF5;
-      color: #059669;
-      border-color: #A7F3D0;
-    }
-    .save-btn.busy {
-      background: #FEF3C7;
-      color: #B45309;
-      border-color: #FDE68A;
-    }
-    .save-btn.err {
-      background: #FEF2F2;
-      color: #DC2626;
-      border-color: #FECACA;
-    }
+    .save-btn.dirty { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+    .save-btn.ok { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+    .save-btn.busy { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+    .save-btn.err { background: #FEF2F2; color: #DC2626; border-color: #FECACA; }
     .icon-btn {
       width: 30px;
       height: 30px;
@@ -117,6 +123,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .icon-btn:active { background: #F1F5F9; }
 
@@ -128,11 +135,7 @@
       padding: 10px 14px 6px;
       gap: 6px;
     }
-    .month-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .month-nav { display: flex; align-items: center; gap: 6px; }
     .nav-arrow {
       width: 28px;
       height: 28px;
@@ -144,12 +147,7 @@
       color: #334155;
       cursor: pointer;
     }
-    .month-label {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      white-space: nowrap;
-    }
+    .month-label { font-size: 17px; font-weight: 800; letter-spacing: -0.4px; white-space: nowrap; }
     .today-btn {
       font-size: 11px;
       font-weight: 700;
@@ -160,12 +158,9 @@
       color: #334155;
       cursor: pointer;
     }
-    .people-pills {
-      display: flex;
-      gap: 5px;
-    }
+    .people-pills { display: flex; gap: 5px; overflow-x: auto; max-width: 190px; }
     .person-pill {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 999px;
@@ -176,7 +171,7 @@
       white-space: nowrap;
     }
 
-    /* One-Line Control Bar */
+    /* Control Row */
     .control-row {
       display: flex;
       align-items: center;
@@ -186,28 +181,9 @@
       color: var(--muted);
       gap: 6px;
     }
-    .legend-names {
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .toggles-inline {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .toggle-wrap {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-      user-select: none;
-    }
+    .legend-names { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toggles-inline { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .toggle-wrap { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #334155; cursor: pointer; user-select: none; }
     .switch {
       width: 32px;
       height: 18px;
@@ -230,7 +206,7 @@
     }
     .switch.on::after { transform: translateX(14px); }
 
-    /* Darker Weekday Header */
+    /* Weekdays */
     .weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -246,14 +222,10 @@
     .weekdays div:first-child { color: #DC2626; }
     .weekdays div:last-child { color: #2563EB; }
 
-    /* Calendar Grid */
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      padding: 0 6px;
-    }
+    /* Grid */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 6px; }
     .day-cell {
-      min-height: 86px;
+      min-height: 88px;
       padding: 5px 2px 4px;
       border-bottom: 1px solid #E2E8F0;
       border-right: 1px solid #F1F5F9;
@@ -266,19 +238,9 @@
       user-select: none;
     }
     .day-cell:nth-child(7n) { border-right: none; }
-    .day-cell.mutual-off {
-      background: var(--mutual-bg);
-    }
-    .day-cell.selected:not(.today) {
-      box-shadow: inset 0 0 0 1.5px #94A3B8;
-      border-radius: 8px;
-      z-index: 1;
-    }
-    .day-cell.today {
-      box-shadow: inset 0 0 0 2px #0F172A;
-      border-radius: 8px;
-      z-index: 2;
-    }
+    .day-cell.mutual-off { background: var(--mutual-bg); }
+    .day-cell.selected:not(.today) { box-shadow: inset 0 0 0 1.5px #94A3B8; border-radius: 8px; z-index: 1; }
+    .day-cell.today { box-shadow: inset 0 0 0 2px #0F172A; border-radius: 8px; z-index: 2; }
     .day-num {
       font-size: 11px;
       font-weight: 700;
@@ -295,15 +257,19 @@
 
     .badge {
       width: 100%;
-      max-width: 42px;
+      max-width: 46px;
       height: 19px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       letter-spacing: -0.2px;
+      padding: 0 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .b-D { background: #FEF3C7; color: #B45309; }
     .b-E { background: #DBEAFE; color: #1D4ED8; }
@@ -312,14 +278,7 @@
     .b-work { background: #F1F5F9; color: #334155; }
     .b-empty { background: transparent; color: #CBD5E1; font-weight: 600; }
 
-    /* Inline Orange Memo Bar */
-    .memo-wrap {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-top: 1px;
-    }
+    .memo-wrap { width: 100%; display: flex; flex-direction: column; gap: 2px; margin-top: 1px; }
     .memo-bar {
       width: 100%;
       background: #FF9478;
@@ -335,7 +294,7 @@
       text-align: left;
     }
 
-    /* Bottom Detail Card */
+    /* Detail Card */
     .detail-card {
       margin: 12px 14px;
       padding: 13px;
@@ -343,17 +302,8 @@
       border: 1px solid var(--border);
       background: #FFFFFF;
     }
-    .detail-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .detail-title {
-      font-size: 14px;
-      font-weight: 800;
-    }
+    .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .detail-title { font-size: 13.5px; font-weight: 800; }
     .edit-toggle-btn {
       font-size: 12px;
       font-weight: 700;
@@ -363,6 +313,7 @@
       background: #F8FAFC;
       color: #334155;
       cursor: pointer;
+      white-space: nowrap;
     }
     .shift-editor {
       background: #F8FAFC;
@@ -373,46 +324,22 @@
       flex-direction: column;
       gap: 8px;
     }
-    .editor-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .editor-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      min-width: 46px;
-    }
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      justify-content: flex-end;
-    }
+    .editor-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .editor-label { font-size: 12px; font-weight: 700; color: #334155; min-width: 54px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; flex: 1; }
     .opt-btn {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: #FFFFFF;
       color: #334155;
       cursor: pointer;
     }
-    .opt-btn.active {
-      background: #0F172A;
-      color: #FFFFFF;
-      border-color: #0F172A;
-    }
+    .opt-btn.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
 
-    .event-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .event-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .event-item {
       display: flex;
       align-items: center;
@@ -424,87 +351,42 @@
       font-weight: 600;
       color: #431407;
     }
-    .del-ev {
-      border: none;
-      background: transparent;
-      color: #9A3412;
-      font-size: 15px;
-      cursor: pointer;
-      padding: 0 4px;
-    }
-    .event-form {
-      display: flex;
-      gap: 6px;
-    }
-    .event-form input {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-      outline: none;
-    }
+    .del-ev { border: none; background: transparent; color: #9A3412; font-size: 15px; cursor: pointer; padding: 0 4px; }
+    .event-form { display: flex; gap: 6px; }
+    .event-form input { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; }
     .event-form input[type="text"] { flex: 1; min-width: 0; }
-    .event-form input[type="time"] { width: 100px; font-size: 12px; }
-    .add-btn {
-      border: none;
-      border-radius: 8px;
-      background: #0F172A;
-      color: #FFFFFF;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 0 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .event-form input[type="time"] { width: 96px; font-size: 12px; }
+    .add-btn { border: none; border-radius: 8px; background: #0F172A; color: #FFFFFF; font-size: 12.5px; font-weight: 700; padding: 0 12px; cursor: pointer; white-space: nowrap; }
 
-    /* Other Views */
+    /* Pages */
     .page-pad { padding: 14px 16px; }
-    .section-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #FFFFFF;
-    }
-    .section-title {
-      font-size: 14px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-    .seg-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .section-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #FFFFFF; }
+    .section-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .seg-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
     .seg-btn {
-      padding: 10px 6px;
+      padding: 9px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #F8FAFC;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #334155;
       cursor: pointer;
       text-align: center;
     }
-    .seg-btn.active {
-      background: #0F172A;
-      color: #FFFFFF;
-      border-color: #0F172A;
-    }
-    .field-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .field-row input {
+    .seg-btn.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+    .field-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .field-row input, .field-row select {
       flex: 1;
-      min-width: 0;
+      min-width: 120px;
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 9px 11px;
       font-size: 13px;
+      background: #FFFFFF;
     }
+    .hint { font-size: 11.5px; color: #64748B; margin: 0 0 8px; line-height: 1.45; }
     .primary-btn {
       width: 100%;
       padding: 10px;
@@ -516,31 +398,20 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .mini-off {
-      background: var(--off-bg);
-      color: var(--off-text);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-    }
-    .off-list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 6px;
-      border-bottom: 1px solid #F1F5F9;
-      font-size: 13.5px;
-    }
-    .off-list-item:last-child { border-bottom: none; }
-    .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
+    .secondary-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
       color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
+    .mini-off { background: var(--off-bg); color: var(--off-text); font-weight: 700; padding: 3px 8px; border-radius: 999px; font-size: 11px; white-space: nowrap; }
+    .off-list-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 6px; border-bottom: 1px solid #F1F5F9; font-size: 13.5px; gap: 8px; }
+    .off-list-item:last-child { border-bottom: none; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: #334155; gap: 8px; }
 
     /* Bottom Nav */
     .bottom-nav {
@@ -557,22 +428,11 @@
       padding: 7px 0 9px;
       z-index: 30;
     }
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      border: none;
-      background: transparent;
-      color: #94A3B8;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: transparent; color: #94A3B8; font-size: 11px; font-weight: 700; cursor: pointer; }
     .nav-item.active { color: #2563EB; }
     .nav-icon { font-size: 18px; line-height: 1; }
 
-    /* Modal & Lock Screen */
+    /* Modal & Lock */
     .overlay {
       position: fixed;
       inset: 0;
@@ -580,16 +440,29 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 50;
     }
     .modal-box {
       width: 100%;
-      max-width: 340px;
+      max-width: 390px;
+      max-height: 85vh;
+      overflow-y: auto;
       background: #FFFFFF;
       border-radius: 16px;
       padding: 18px;
     }
+    .room-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .room-card.active { border-color: #0F172A; background: #F8FAFC; }
     .lock-screen {
       position: fixed;
       inset: 0;
@@ -601,36 +474,11 @@
       justify-content: center;
       padding: 24px;
     }
-    .pin-dots {
-      display: flex;
-      gap: 12px;
-      margin: 18px 0 24px;
-    }
-    .pin-dot {
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      border: 2px solid #CBD5E1;
-    }
-    .pin-dot.filled {
-      background: #F472B6;
-      border-color: #F472B6;
-    }
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 72px);
-      gap: 12px;
-    }
-    .key-btn {
-      height: 54px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #F8FAFC;
-      font-size: 20px;
-      font-weight: 700;
-      color: #0F172A;
-      cursor: pointer;
-    }
+    .pin-dots { display: flex; gap: 12px; margin: 18px 0 24px; }
+    .pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #CBD5E1; }
+    .pin-dot.filled { background: #F472B6; border-color: #F472B6; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+    .key-btn { height: 54px; border-radius: 14px; border: 1px solid var(--border); background: #F8FAFC; font-size: 20px; font-weight: 700; color: #0F172A; cursor: pointer; }
     .key-btn:active { background: #E2E8F0; }
     .hidden { display: none !important; }
   </style>
@@ -660,7 +508,10 @@
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
         </svg>
       </div>
-      <span class="brand-title">나의 일정</span>
+      <div class="brand-col">
+        <span class="brand-title">나의 일정</span>
+        <button id="room-switcher-btn" class="room-chip" title="방 전환 및 초대 링크">정현·재진 ▾</button>
+      </div>
     </div>
     <div class="sync-box">
       <button id="save-sync-btn" class="save-btn">저장됨 ✓</button>
@@ -673,14 +524,11 @@
     <div class="month-bar">
       <div class="month-nav">
         <button class="nav-arrow" id="prev-month">‹</button>
-        <div class="month-label" id="month-label">2026년 12월</div>
+        <div class="month-label" id="month-label">2027년 1월</div>
         <button class="nav-arrow" id="next-month">›</button>
         <button class="today-btn" id="today-btn">오늘</button>
       </div>
-      <div class="people-pills">
-        <button class="person-pill" id="stat-p1">🌸 정현</button>
-        <button class="person-pill" id="stat-p2">❄️ 박재진</button>
-      </div>
+      <div class="people-pills" id="people-pills"></div>
     </div>
 
     <div class="control-row">
@@ -708,16 +556,7 @@
         <button class="edit-toggle-btn" id="toggle-editor-btn">근무 수정</button>
       </div>
 
-      <div id="shift-editor" class="shift-editor hidden">
-        <div class="editor-row">
-          <span class="editor-label" id="ed-name1">정현</span>
-          <div class="chip-group" id="ed-jh-group"></div>
-        </div>
-        <div class="editor-row">
-          <span class="editor-label" id="ed-name2">박재진</span>
-          <div class="chip-group" id="ed-jj-group"></div>
-        </div>
-      </div>
+      <div id="shift-editor" class="shift-editor hidden"></div>
 
       <div class="event-list" id="event-list"></div>
 
@@ -740,19 +579,50 @@
   <!-- TAB 3: Settings -->
   <div id="view-settings" class="page-pad hidden">
     <div class="section-card">
-      <div class="section-title">겹치는 날 반투명 표시</div>
-      <div class="setting-row">
-        <span>같이 쉬는 날 달력 칸 배경 강조</span>
-        <div class="switch on" id="setting-mutual-switch" style="cursor:pointer;"></div>
+      <div class="section-title">방 & 초대 링크</div>
+      <p class="hint">현재 방 코드로 다른 사람과 일정을 조율하거나, 새 조합(A+B, A+C, A+B+C+D)의 방을 만듭니다.</p>
+      <div class="field-row">
+        <button class="secondary-btn" id="copy-invite-btn" style="flex:1;">초대 링크 복사</button>
+        <button class="secondary-btn" id="open-room-modal-btn" style="flex:1;">방 목록 / 새 방 만들기</button>
       </div>
     </div>
 
     <div class="section-card">
-      <div class="section-title" id="team-sec-title">팀 변경 (박재진)</div>
-      <div class="seg-row" id="team-buttons">
-        <button class="seg-btn" data-team="default">기본 (3팀)</button>
-        <button class="seg-btn" data-team="team1">1팀</button>
-        <button class="seg-btn" data-team="team2">2팀</button>
+      <div class="section-title">내 근무 패턴 설정 (다중 교대 지원)</div>
+      <p class="hint">고정 팀 대신 원하는 주기와 시작일을 등록합니다. 기준일(0번)부터 순서대로 자동 계산됩니다.</p>
+      <div class="seg-row" id="pattern-presets" style="margin-bottom:8px;">
+        <button class="seg-btn" data-preset="당,비,비">당·비·비</button>
+        <button class="seg-btn" data-preset="주,주,야,야,비,비">주주야야비비</button>
+        <button class="seg-btn" data-preset="D,D,E,E,N,N,off,off">3교대 8일</button>
+      </div>
+      <div class="seg-row cols-2" id="pattern-presets-2" style="margin-bottom:10px;">
+        <button class="seg-btn" data-preset="가능,불가,미정">조율 투표</button>
+        <button class="seg-btn" data-preset="">수동 입력만</button>
+      </div>
+      <div class="field-row">
+        <input type="text" id="inp-pattern-seq" placeholder="패턴 (예: 당,비,비 또는 주,야,비,휴)" />
+        <input type="date" id="inp-pattern-anchor" />
+      </div>
+      <div class="field-row">
+        <input type="text" id="inp-off-keywords" placeholder="휴무 키워드 (예: 비,휴,off,연차,가능)" />
+      </div>
+      <button class="primary-btn" id="save-pattern-btn">내 근무 패턴 적용</button>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">방 참여자 이름 설정</div>
+      <p class="hint">2명이면 커플 레이아웃(위/아래), 3명 이상이면 다인원 조율 레이아웃으로 자동 전환됩니다.</p>
+      <div class="field-row">
+        <input type="text" id="inp-members" placeholder="쉼표로 구분 (예: 정현, 박재진 또는 재진, A, B, C)" />
+      </div>
+      <button class="primary-btn" id="save-members-btn">참여자 목록 적용</button>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">겹치는 날 반투명 표시</div>
+      <div class="setting-row">
+        <span>같이 쉬는 날(또는 전원 가능일) 배경 강조</span>
+        <div class="switch on" id="setting-mutual-switch" style="cursor:pointer;"></div>
       </div>
     </div>
 
@@ -766,15 +636,6 @@
     </div>
 
     <div class="section-card">
-      <div class="section-title">이름 설정</div>
-      <div class="field-row">
-        <input type="text" id="inp-name1" placeholder="위쪽 이름 (예: 정현)" />
-        <input type="text" id="inp-name2" placeholder="아래쪽 이름 (예: 박재진)" />
-      </div>
-      <button class="primary-btn" id="save-names-btn">이름 적용 (상단 저장으로 동기화)</button>
-    </div>
-
-    <div class="section-card">
       <div class="section-title">4자리 비밀번호 잠금</div>
       <div class="field-row">
         <input type="password" inputmode="numeric" maxlength="4" id="inp-pin" placeholder="숫자 4자리 (비우면 해제)" />
@@ -784,9 +645,6 @@
 
     <div class="section-card">
       <div class="section-title">구글 시트 동기화</div>
-      <div style="font-size:12px;color:#64748B;margin-bottom:8px;">
-        연결된 구글 시트 웹 앱 주소입니다. 변경 후 상단 <strong>저장</strong> 버튼을 누르면 시트에 한 번에 반영됩니다.
-      </div>
       <div class="field-row">
         <input type="url" id="inp-script-url" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
@@ -822,73 +680,55 @@
   </div>
 </div>
 
+<!-- Room Modal -->
+<div id="room-modal" class="overlay hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:16px;">방 전환 및 새 방 만들기</strong>
+      <button class="icon-btn" id="close-room-modal">✕</button>
+    </div>
+    <div id="room-list-box" style="margin-bottom:14px;"></div>
+    <div style="border-top:1px solid var(--border);padding-top:12px;">
+      <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">새 일정 조율 방 생성</div>
+      <div class="field-row">
+        <input type="text" id="new-room-title" placeholder="방 이름 (예: A·B 약속, 1팀 조율)" />
+      </div>
+      <div class="field-row">
+        <input type="text" id="new-room-members" placeholder="참여자 (예: 박재진, 친구A, 친구B)" />
+      </div>
+      <label class="setting-row" style="margin-bottom:10px;">
+        <span>내 근무 패턴 자동 적용</span>
+        <input type="checkbox" id="new-room-inherit" checked />
+      </label>
+      <button class="primary-btn" id="create-room-btn">방 코드 생성 후 이동</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-  const STORAGE_KEY = "couple_schedule_batch_v7";
+  const ROOMS_INDEX_KEY = "myschedule_rooms_index_v1";
+  const DEFAULT_ROOM_ID = "couple-main";
 
   const KR_HOLIDAYS = {
-    "2026-01-01": "신정",
-    "2026-02-16": "설연휴", "2026-02-17": "설날", "2026-02-18": "설연휴",
-    "2026-03-01": "삼일절", "2026-03-02": "대체",
-    "2026-05-05": "어린이",
-    "2026-05-24": "부처님", "2026-05-25": "대체",
-    "2026-06-03": "선거일",
-    "2026-06-06": "현충일",
-    "2026-08-15": "광복절", "2026-08-17": "대체",
-    "2026-09-24": "추석연휴", "2026-09-25": "추석", "2026-09-26": "추석연휴",
-    "2026-10-03": "개천절", "2026-10-05": "대체",
-    "2026-10-09": "한글날",
-    "2026-12-25": "성탄절",
-    "2027-01-01": "신정",
-    "2027-02-06": "설연휴", "2027-02-07": "설날", "2027-02-08": "설연휴", "2027-02-09": "대체",
-    "2027-03-01": "삼일절",
-    "2027-05-05": "어린이",
-    "2027-05-13": "부처님",
-    "2027-06-06": "현충일",
-    "2027-08-15": "광복절", "2027-08-16": "대체",
-    "2027-09-14": "추석연휴", "2027-09-15": "추석", "2027-09-16": "추석연휴",
-    "2027-10-03": "개천절", "2027-10-04": "대체",
-    "2027-10-09": "한글날", "2027-10-11": "대체",
-    "2027-12-25": "성탄절", "2027-12-27": "대체",
-    "2028-01-01": "신정",
-    "2028-01-25": "설연휴", "2028-01-26": "설날", "2028-01-27": "설연휴",
-    "2028-03-01": "삼일절",
-    "2028-04-12": "선거일",
-    "2028-05-02": "부처님",
-    "2028-05-05": "어린이",
-    "2028-06-06": "현충일",
-    "2028-08-15": "광복절",
-    "2028-10-02": "추석연휴", "2028-10-03": "추석", "2028-10-04": "추석연휴", "2028-10-05": "대체",
-    "2028-10-09": "한글날",
-    "2028-12-25": "성탄절"
+    "2026-01-01": "신정", "2026-02-16": "설연휴", "2026-02-17": "설날", "2026-02-18": "설연휴",
+    "2026-03-01": "삼일절", "2026-03-02": "대체", "2026-05-05": "어린이", "2026-05-24": "부처님",
+    "2026-05-25": "대체", "2026-06-03": "선거일", "2026-06-06": "현충일", "2026-08-15": "광복절",
+    "2026-08-17": "대체", "2026-09-24": "추석연휴", "2026-09-25": "추석", "2026-09-26": "추석연휴",
+    "2026-10-03": "개천절", "2026-10-05": "대체", "2026-10-09": "한글날", "2026-12-25": "성탄절",
+    "2027-01-01": "신정", "2027-02-06": "설연휴", "2027-02-07": "설날", "2027-02-08": "설연휴",
+    "2027-02-09": "대체", "2027-03-01": "삼일절", "2027-05-05": "어린이", "2027-05-13": "부처님",
+    "2027-06-06": "현충일", "2027-08-15": "광복절", "2027-08-16": "대체", "2027-09-14": "추석연휴",
+    "2027-09-15": "추석", "2027-09-16": "추석연휴", "2027-10-03": "개천절", "2027-10-04": "대체",
+    "2027-10-09": "한글날", "2027-10-11": "대체", "2027-12-25": "성탄절", "2027-12-27": "대체"
   };
 
   const DEFAULT_SHIFTS_JH = {
-    "2026-11-29": "off", "2026-11-30": "D",
-    "2026-12-01": "D",   "2026-12-02": "off", "2026-12-03": "D",
-    "2026-12-04": "N",   "2026-12-05": "N",   "2026-12-06": "N",
-    "2026-12-07": "off", "2026-12-08": "off", "2026-12-09": "off",
-    "2026-12-10": "D",   "2026-12-11": "D",   "2026-12-12": "off",
-    "2026-12-13": "off", "2026-12-14": "off", "2026-12-15": "D",
-    "2026-12-16": "D",   "2026-12-17": "N",   "2026-12-18": "N",
-    "2026-12-19": "off", "2026-12-20": "off", "2026-12-21": "E",
-    "2026-12-22": "E",   "2026-12-23": "E",   "2026-12-24": "off",
-    "2026-12-25": "N",   "2026-12-26": "N",   "2026-12-27": "off",
-    "2026-12-28": "off", "2026-12-29": "off", "2026-12-30": "D",
-    "2026-12-31": "D"
+    "2026-12-01": "D", "2026-12-02": "off", "2026-12-03": "D", "2026-12-04": "N",
+    "2026-12-05": "N", "2026-12-06": "N", "2026-12-07": "off", "2026-12-08": "off",
+    "2026-12-09": "off", "2026-12-10": "D", "2026-12-11": "D", "2026-12-12": "off",
+    "2026-12-19": "off", "2026-12-20": "off", "2026-12-24": "off", "2026-12-27": "off"
   };
-
-  const DEFAULT_EVENTS = [
-    { id: "ev1", date: "2026-11-29", title: "템플스테이", time: "" },
-    { id: "ev2", date: "2026-11-30", title: "런팸모임", time: "" },
-    { id: "ev3", date: "2026-12-18", title: "혁 생일", time: "" },
-    { id: "ev4", date: "2026-12-19", title: "고딩모임", time: "" },
-    { id: "ev5", date: "2026-12-20", title: "대딩모임", time: "" },
-    { id: "ev6", date: "2026-12-22", title: "재현 점심", time: "" },
-    { id: "ev7", date: "2026-12-25", title: "❤️", time: "" },
-    { id: "ev8", date: "2026-12-27", title: "지수언니, 원경,", time: "" },
-    { id: "ev9", date: "2026-12-30", title: "또이, 가영", time: "" }
-  ];
 
   const THEMES = {
     pink: { bg: "#FCE7F3", text: "#BE185D", mutual: "rgba(244, 114, 182, 0.16)" },
@@ -904,29 +744,46 @@
   function getTodayParts() {
     const now = new Date();
     return {
-      year: now.getFullYear(),
-      month: now.getMonth() + 1,
-      day: now.getDate(),
+      year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate(),
       str: fmtDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
     };
   }
+  function getRoomIdFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const raw = (params.get("room") || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    return raw || DEFAULT_ROOM_ID;
+  }
+  function genRoomCode() {
+    const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+    let out = "";
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+  function buildRoomUrl(roomId) {
+    const u = new URL(window.location.href);
+    u.searchParams.set("room", roomId);
+    return u.toString();
+  }
 
   let todayCache = getTodayParts();
+  const currentRoomId = getRoomIdFromUrl();
 
   let state = {
+    roomId: currentRoomId,
     year: todayCache.year,
     month: todayCache.month,
     selectedDate: todayCache.str,
     touchMode: true,
     editorOpen: false,
     tab: "calendar",
-    shiftsJh: { ...DEFAULT_SHIFTS_JH },
-    shiftsJj: {},
-    events: [...DEFAULT_EVENTS],
+    memberShifts: {}, // { [memberName]: { [dateStr]: status } }
+    events: [],
     config: {
-      jjTeam: "default",
-      name1: "정현",
-      name2: "박재진",
+      roomTitle: currentRoomId === DEFAULT_ROOM_ID ? "정현·박재진" : `방 ${currentRoomId}`,
+      members: currentRoomId === DEFAULT_ROOM_ID ? ["정현", "박재진"] : ["박재진", "친구A", "친구B"],
+      patternSeq: "당,비,비",
+      patternAnchor: "2026-12-30",
+      offKeywords: "비,휴,off,연차,가능",
       offTheme: "pink",
       pin: "",
       showMutual: "1"
@@ -934,36 +791,42 @@
     customUrl: ""
   };
 
-  let dirty = {
-    shiftsJh: {},
-    shiftsJj: {},
-    addedEvents: {},
-    deletedEventIds: {},
-    config: {}
-  };
-
+  let dirty = { memberShifts: {}, addedEvents: {}, deletedEventIds: {}, config: {} };
   let isSaving = false;
+
+  function storageKeyForRoom(roomId) { return `myschedule_room_v1_${roomId}`; }
+
+  function loadRoomsIndex() {
+    try {
+      const raw = localStorage.getItem(ROOMS_INDEX_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      if (!list.some((r) => r.id === DEFAULT_ROOM_ID)) {
+        list.unshift({ id: DEFAULT_ROOM_ID, title: "정현·박재진", members: ["정현", "박재진"] });
+      }
+      return list;
+    } catch (e) {
+      return [{ id: DEFAULT_ROOM_ID, title: "정현·박재진", members: ["정현", "박재진"] }];
+    }
+  }
+
+  function upsertRoomIndex(entry) {
+    const list = loadRoomsIndex().filter((r) => r.id !== entry.id);
+    list.unshift(entry);
+    localStorage.setItem(ROOMS_INDEX_KEY, JSON.stringify(list.slice(0, 30)));
+  }
 
   function isDirty() {
     return (
-      Object.keys(dirty.shiftsJh).length > 0 ||
-      Object.keys(dirty.shiftsJj).length > 0 ||
+      Object.keys(dirty.memberShifts).length > 0 ||
       Object.keys(dirty.addedEvents).length > 0 ||
       Object.keys(dirty.deletedEventIds).length > 0 ||
       Object.keys(dirty.config).length > 0
     );
   }
-
-  function clearDirty() {
-    dirty = { shiftsJh: {}, shiftsJj: {}, addedEvents: {}, deletedEventIds: {}, config: {} };
-  }
+  function clearDirty() { dirty = { memberShifts: {}, addedEvents: {}, deletedEventIds: {}, config: {} }; }
 
   function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function setupAppIcon() {
@@ -971,25 +834,13 @@
       const c = document.createElement("canvas");
       c.width = 180; c.height = 180;
       const ctx = c.getContext("2d");
-      const r = 40;
       ctx.fillStyle = "#F472B6";
       ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.lineTo(180 - r, 0);
-      ctx.quadraticCurveTo(180, 0, 180, r);
-      ctx.lineTo(180, 180 - r);
-      ctx.quadraticCurveTo(180, 180, 180 - r, 180);
-      ctx.lineTo(r, 180);
-      ctx.quadraticCurveTo(0, 180, 0, 180 - r);
-      ctx.lineTo(0, r);
-      ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.closePath();
+      ctx.roundRect(0, 0, 180, 180, 40);
       ctx.fill();
-
       ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = 10;
       ctx.lineCap = "round";
-      ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(90, 134);
       ctx.bezierCurveTo(42, 102, 36, 62, 62, 48);
@@ -997,7 +848,6 @@
       ctx.bezierCurveTo(94, 50, 104, 40, 118, 48);
       ctx.bezierCurveTo(144, 62, 138, 102, 90, 134);
       ctx.stroke();
-
       const pngUrl = c.toDataURL("image/png");
       document.getElementById("favicon-link").href = pngUrl;
       document.getElementById("apple-icon-link").href = pngUrl;
@@ -1005,31 +855,43 @@
   }
 
   function getActiveUrl() {
-    return (SCRIPT_URL || state.customUrl || "").trim();
+    const base = (SCRIPT_URL || state.customUrl || "").trim();
+    if (!base) return "";
+    const sep = base.includes("?") ? "&" : "?";
+    return `${base}${sep}room=${encodeURIComponent(state.roomId)}`;
   }
 
   function saveLocal() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      shiftsJh: state.shiftsJh,
-      shiftsJj: state.shiftsJj,
+    localStorage.setItem(storageKeyForRoom(state.roomId), JSON.stringify({
+      memberShifts: state.memberShifts,
       events: state.events,
       config: state.config,
       customUrl: state.customUrl,
       dirty
     }));
+    upsertRoomIndex({
+      id: state.roomId,
+      title: state.config.roomTitle || state.roomId,
+      members: state.config.members || []
+    });
   }
 
   function loadLocal() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      if (saved.shiftsJh) state.shiftsJh = saved.shiftsJh;
-      if (saved.shiftsJj) state.shiftsJj = saved.shiftsJj;
-      if (saved.events) state.events = saved.events;
-      if (saved.config) state.config = { ...state.config, ...saved.config };
-      if (saved.customUrl) state.customUrl = saved.customUrl;
-      if (saved.dirty) dirty = { ...dirty, ...saved.dirty };
+      const raw = localStorage.getItem(storageKeyForRoom(state.roomId));
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved.memberShifts) state.memberShifts = saved.memberShifts;
+        if (saved.events) state.events = saved.events;
+        if (saved.config) state.config = { ...state.config, ...saved.config };
+        if (saved.customUrl) state.customUrl = saved.customUrl;
+        if (saved.dirty) dirty = { ...dirty, ...saved.dirty };
+      } else if (state.roomId === DEFAULT_ROOM_ID) {
+        state.memberShifts = { "정현": { ...DEFAULT_SHIFTS_JH } };
+      }
+      if (!Array.isArray(state.config.members) || state.config.members.length === 0) {
+        state.config.members = ["정현", "박재진"];
+      }
     } catch (e) {}
   }
 
@@ -1041,13 +903,9 @@
 
   function updateSaveBtn() {
     if (isSaving) return;
-    if (isDirty()) {
-      setSaveBtn("dirty", "저장");
-    } else if (getActiveUrl()) {
-      setSaveBtn("ok", "저장됨 ✓");
-    } else {
-      setSaveBtn("", "로컬");
-    }
+    if (isDirty()) setSaveBtn("dirty", "저장");
+    else if (getActiveUrl()) setSaveBtn("ok", "저장됨 ✓");
+    else setSaveBtn("", "로컬");
   }
 
   function applyTheme() {
@@ -1057,60 +915,81 @@
     document.documentElement.style.setProperty("--mutual-bg", t.mutual);
   }
 
-  function getJjAutoShift(dateStr) {
+  function getPatternList() {
+    return (state.config.patternSeq || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function getOffKeywordSet() {
+    const list = (state.config.offKeywords || "비,휴,off,연차")
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    return new Set(list);
+  }
+
+  function isOffStatus(status) {
+    if (!status) return false;
+    return getOffKeywordSet().has(String(status).trim().toLowerCase());
+  }
+
+  function getAutoPatternShift(dateStr) {
+    const seq = getPatternList();
+    if (!seq.length) return "";
+    const anchor = state.config.patternAnchor || "2026-12-30";
+    const [ay, am, ad] = anchor.split("-").map(Number);
     const [y, m, d] = dateStr.split("-").map(Number);
-    const targetUtc = Date.UTC(y, m - 1, d);
-    let anchorUtc = Date.UTC(2026, 11, 30);
-    if (state.config.jjTeam === "team1") anchorUtc = Date.UTC(2026, 11, 31);
-    if (state.config.jjTeam === "team2") anchorUtc = Date.UTC(2027, 0, 1);
-    const diffDays = Math.round((targetUtc - anchorUtc) / 86400000);
-    const idx = ((diffDays % 3) + 3) % 3;
-    return ["당", "비", "비"][idx];
+    if (!ay || !am || !ad || !y || !m || !d) return "";
+    const diffDays = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ay, am - 1, ad)) / 86400000);
+    const idx = ((diffDays % seq.length) + seq.length) % seq.length;
+    return seq[idx];
   }
 
-  function getJjShift(dateStr) {
-    return state.shiftsJj[dateStr] || getJjAutoShift(dateStr);
+  function getMemberShift(member, dateStr, idx) {
+    const manual = (state.memberShifts[member] && state.memberShifts[member][dateStr]) || "";
+    if (manual) return manual;
+    if (idx === 0 && state.roomId === DEFAULT_ROOM_ID && member === "정현") {
+      return DEFAULT_SHIFTS_JH[dateStr] || "";
+    }
+    if (member === "박재진" || idx === state.config.members.length - 1 || state.config.members.length >= 3) {
+      return getAutoPatternShift(dateStr);
+    }
+    return "";
   }
 
-  function isJjOff(shift) {
-    return shift === "비" || shift === "휴" || shift === "연차";
+  function getDaySummary(dateStr) {
+    const members = state.config.members;
+    const statuses = members.map((m, idx) => getMemberShift(m, dateStr, idx));
+    const offCount = statuses.filter((s) => isOffStatus(s)).length;
+    const isMutual = members.length >= 2 && offCount === members.length;
+    return { statuses, offCount, total: members.length, isMutual };
   }
 
-  function isMutualOff(dateStr) {
-    const jh = state.shiftsJh[dateStr] || "";
-    const jj = getJjShift(dateStr);
-    return jh === "off" && isJjOff(jj);
-  }
+  function isMutualHighlightOn() { return state.config.showMutual !== "0"; }
 
-  function isMutualHighlightOn() {
-    return state.config.showMutual !== "0";
+  function setMemberShift(member, dateStr, val) {
+    if (!state.memberShifts[member]) state.memberShifts[member] = {};
+    if (val) state.memberShifts[member][dateStr] = val;
+    else delete state.memberShifts[member][dateStr];
+    if (!dirty.memberShifts[member]) dirty.memberShifts[member] = {};
+    dirty.memberShifts[member][dateStr] = val;
   }
 
   async function pullFromSheet(force = false) {
     const url = getActiveUrl();
-    if (!url) {
-      updateSaveBtn();
-      return;
-    }
-    if (!force && isDirty()) {
-      updateSaveBtn();
-      return;
-    }
+    if (!url) { updateSaveBtn(); return; }
+    if (!force && isDirty()) { updateSaveBtn(); return; }
     setSaveBtn("busy", "불러오는 중...");
     try {
       const res = await fetch(url);
       const json = await res.json();
       if (json && json.ok && json.data) {
         const d = json.data;
-        const isEmpty = Object.keys(d.shiftsJh || {}).length === 0 && Object.keys(d.config || {}).length === 0;
-        if (isEmpty) {
-          await initSeedToSheet();
-          return;
-        }
-        state.shiftsJh = d.shiftsJh || {};
-        state.shiftsJj = d.shiftsJj || {};
-        state.events = d.events || [];
-        state.config = { ...state.config, ...(d.config || {}) };
+        if (d.memberShifts) state.memberShifts = d.memberShifts;
+        if (d.events) state.events = d.events;
+        if (d.config) state.config = { ...state.config, ...d.config };
         clearDirty();
         saveLocal();
         applyTheme();
@@ -1125,78 +1004,31 @@
     }
   }
 
-  async function initSeedToSheet() {
+  async function batchSaveToSheet() {
     const url = getActiveUrl();
-    if (!url) return;
+    saveLocal();
+    if (!url) { clearDirty(); setSaveBtn("ok", "저장됨 ✓"); return; }
+    if (!isDirty()) { await pullFromSheet(true); return; }
+    if (isSaving) return;
+    isSaving = true;
+    setSaveBtn("busy", "저장 중...");
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          action: "initSeed",
-          shiftsJh: state.shiftsJh,
-          shiftsJj: state.shiftsJj,
-          events: state.events,
-          config: state.config
+          action: "batchSave",
+          roomId: state.roomId,
+          memberShifts: { ...dirty.memberShifts },
+          addedEvents: Object.values(dirty.addedEvents),
+          deletedEventIds: Object.keys(dirty.deletedEventIds),
+          config: { ...dirty.config }
         })
       });
       const json = await res.json();
-      if (json && json.ok && json.data) {
-        state.shiftsJh = json.data.shiftsJh || state.shiftsJh;
-        state.shiftsJj = json.data.shiftsJj || state.shiftsJj;
-        state.events = json.data.events || state.events;
-        state.config = { ...state.config, ...(json.data.config || {}) };
+      if (json && json.ok) {
         clearDirty();
         saveLocal();
-        renderAll();
-        setSaveBtn("ok", "저장됨 ✓");
-      }
-    } catch (e) {
-      setSaveBtn("err", "연결 오류");
-    }
-  }
-
-  async function batchSaveToSheet() {
-    const url = getActiveUrl();
-    if (!url) {
-      saveLocal();
-      clearDirty();
-      setSaveBtn("ok", "저장됨 ✓");
-      return;
-    }
-    if (!isDirty()) {
-      await pullFromSheet(true);
-      return;
-    }
-    if (isSaving) return;
-    isSaving = true;
-    setSaveBtn("busy", "저장 중...");
-
-    const payload = {
-      action: "batchSave",
-      shiftsJh: { ...dirty.shiftsJh },
-      shiftsJj: { ...dirty.shiftsJj },
-      addedEvents: Object.values(dirty.addedEvents),
-      deletedEventIds: Object.keys(dirty.deletedEventIds),
-      config: { ...dirty.config }
-    };
-
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (json && json.ok && json.data) {
-        state.shiftsJh = json.data.shiftsJh || {};
-        state.shiftsJj = json.data.shiftsJj || {};
-        state.events = json.data.events || [];
-        state.config = { ...state.config, ...(json.data.config || {}) };
-        clearDirty();
-        saveLocal();
-        applyTheme();
-        renderAll();
         isSaving = false;
         setSaveBtn("ok", "저장됨 ✓");
       } else {
@@ -1209,61 +1041,37 @@
     }
   }
 
-  function patchCell(dateStr) {
-    const cell = document.querySelector(`.day-cell[data-date="${dateStr}"]`);
-    if (!cell) return;
-    const jh = state.shiftsJh[dateStr] || "";
-    const jj = getJjShift(dateStr);
-
-    cell.classList.toggle("mutual-off", isMutualHighlightOn() && isMutualOff(dateStr));
-
-    const topBadge = cell.querySelector(".top-badge");
-    if (topBadge) {
-      if (jh) {
-        topBadge.className = "badge top-badge " + (jh === "off" ? "b-off" : `b-${jh}`);
-        topBadge.textContent = jh;
-      } else {
-        topBadge.className = "badge top-badge b-empty";
-        topBadge.textContent = "-";
-      }
-    }
-
-    const botBadge = cell.querySelector(".bot-badge");
-    if (botBadge) {
-      botBadge.className = "badge bot-badge " + (isJjOff(jj) ? "b-off" : "b-work");
-      botBadge.textContent = jj;
-    }
-
-    const memoWrap = cell.querySelector(".memo-wrap");
-    if (memoWrap) {
-      const dayEvs = state.events.filter((e) => e.date === dateStr);
-      memoWrap.innerHTML = dayEvs.slice(0, 2).map((ev) =>
-        `<div class="memo-bar">${escapeHtml(ev.title)}</div>`
-      ).join("");
-    }
-  }
-
-  function updateSelectedRing(prevDate, nextDate) {
-    if (prevDate && prevDate !== nextDate) {
-      const prevEl = document.querySelector(`.day-cell[data-date="${prevDate}"]`);
-      if (prevEl) prevEl.classList.remove("selected");
-    }
-    const nextEl = document.querySelector(`.day-cell[data-date="${nextDate}"]`);
-    if (nextEl) nextEl.classList.add("selected");
+  function badgeClass(status) {
+    if (!status) return "b-empty";
+    if (status === "D") return "b-D";
+    if (status === "E") return "b-E";
+    if (status === "N") return "b-N";
+    if (isOffStatus(status)) return "b-off";
+    return "b-work";
   }
 
   function renderAll() {
-    const n1 = state.config.name1 || "정현";
-    const n2 = state.config.name2 || "박재진";
+    const members = state.config.members;
+    const isCouple = members.length <= 2;
+    const n1 = members[0] || "정현";
+    const n2 = members[1] || "박재진";
     const showMutual = isMutualHighlightOn();
 
+    document.getElementById("room-switcher-btn").textContent =
+      `${state.config.roomTitle || state.roomId} (${members.length}명) ▾`;
     document.getElementById("month-label").textContent = `${state.year}년 ${state.month}월`;
-    document.getElementById("stat-p1").textContent = `🌸 ${n1}`;
-    document.getElementById("stat-p2").textContent = `❄️ ${n2}`;
-    document.getElementById("legend-names").textContent = `위 ${n1} · 아래 ${n2}`;
-    document.getElementById("ed-name1").textContent = n1;
-    document.getElementById("ed-name2").textContent = n2;
-    document.getElementById("team-sec-title").textContent = `팀 변경 (${n2})`;
+
+    const pillsEl = document.getElementById("people-pills");
+    pillsEl.innerHTML = members.slice(0, 3).map((m, idx) =>
+      `<button class="person-pill" data-pidx="${idx}">${idx === 0 ? "🌸" : "❄️"} ${escapeHtml(m)}</button>`
+    ).join("");
+    pillsEl.querySelectorAll(".person-pill").forEach((b) => {
+      b.onclick = () => showStats(Number(b.dataset.pidx));
+    });
+
+    document.getElementById("legend-names").textContent = isCouple
+      ? `위 ${n1} · 아래 ${n2}`
+      : `${members.join(" · ")} (전원 일치 강조)`;
 
     document.getElementById("mutual-switch").classList.toggle("on", showMutual);
     document.getElementById("setting-mutual-switch").classList.toggle("on", showMutual);
@@ -1279,23 +1087,16 @@
     for (let i = 0; i < totalCells; i++) {
       let y = state.year, m = state.month, d = 0, isOther = false;
       if (i < firstDow) {
-        d = prevMonthDays - firstDow + i + 1;
-        m = state.month - 1;
-        if (m < 1) { m = 12; y--; }
-        isOther = true;
+        d = prevMonthDays - firstDow + i + 1; m--; if (m < 1) { m = 12; y--; } isOther = true;
       } else if (i >= firstDow + daysInMonth) {
-        d = i - (firstDow + daysInMonth) + 1;
-        m = state.month + 1;
-        if (m > 12) { m = 1; y++; }
-        isOther = true;
+        d = i - (firstDow + daysInMonth) + 1; m++; if (m > 12) { m = 1; y++; } isOther = true;
       } else {
         d = i - firstDow + 1;
       }
 
       const ds = fmtDate(y, m, d);
       const dow = i % 7;
-      const jh = state.shiftsJh[ds] || "";
-      const jj = getJjShift(ds);
+      const summary = getDaySummary(ds);
       const holiday = KR_HOLIDAYS[ds] || "";
       const dayEvs = state.events.filter((e) => e.date === ds);
 
@@ -1304,7 +1105,7 @@
       let cellCls = "day-cell";
       if (ds === todayCache.str) cellCls += " today";
       if (ds === state.selectedDate) cellCls += " selected";
-      if (showMutual && isMutualOff(ds)) cellCls += " mutual-off";
+      if (showMutual && summary.isMutual) cellCls += " mutual-off";
       cell.className = cellCls;
 
       const numEl = document.createElement("div");
@@ -1315,49 +1116,48 @@
       else if (dow === 6) numCls += " sat";
       numEl.className = numCls;
       numEl.textContent = holiday ? `${d}.${holiday}` : String(d);
+      cell.appendChild(numEl);
 
-      const topBadge = document.createElement("div");
-      if (jh) {
-        topBadge.className = "badge top-badge " + (jh === "off" ? "b-off" : `b-${jh}`);
-        topBadge.textContent = jh;
+      if (isCouple) {
+        const s1 = summary.statuses[0] || "";
+        const s2 = summary.statuses[1] || "";
+        const b1 = document.createElement("div");
+        b1.className = "badge " + badgeClass(s1);
+        b1.textContent = s1 || "-";
+        const b2 = document.createElement("div");
+        b2.className = "badge " + badgeClass(s2);
+        b2.textContent = s2 || "-";
+        cell.appendChild(b1);
+        cell.appendChild(b2);
       } else {
-        topBadge.className = "badge top-badge b-empty";
-        topBadge.textContent = "-";
+        const sumBadge = document.createElement("div");
+        sumBadge.className = "badge " + (summary.isMutual ? "b-off" : "b-work");
+        sumBadge.textContent = summary.isMutual ? `★${summary.total}명` : `${summary.offCount}/${summary.total}휴`;
+        cell.appendChild(sumBadge);
       }
 
-      const botBadge = document.createElement("div");
-      botBadge.className = "badge bot-badge " + (isJjOff(jj) ? "b-off" : "b-work");
-      botBadge.textContent = jj;
-
-      const memoWrap = document.createElement("div");
-      memoWrap.className = "memo-wrap";
       if (dayEvs.length > 0) {
+        const memoWrap = document.createElement("div");
+        memoWrap.className = "memo-wrap";
         memoWrap.innerHTML = dayEvs.slice(0, 2).map((ev) =>
           `<div class="memo-bar">${escapeHtml(ev.title)}</div>`
         ).join("");
+        cell.appendChild(memoWrap);
       }
 
-      cell.appendChild(numEl);
-      cell.appendChild(topBadge);
-      cell.appendChild(botBadge);
-      cell.appendChild(memoWrap);
-
       cell.onclick = () => {
-        const prevDate = state.selectedDate;
         state.selectedDate = ds;
-        updateSelectedRing(prevDate, ds);
-
         if (state.touchMode) {
-          const curJh = state.shiftsJh[ds] || "";
-          const curIdx = JH_CYCLE.indexOf(curJh);
-          const nextShift = JH_CYCLE[(curIdx + 1) % JH_CYCLE.length];
-          state.shiftsJh[ds] = nextShift;
-          dirty.shiftsJh[ds] = nextShift;
+          const targetMember = isCouple ? n1 : members[0];
+          const cur = getMemberShift(targetMember, ds, 0);
+          const pool = getPatternList().length ? [...getPatternList(), ""] : JH_CYCLE;
+          const idx = pool.indexOf(cur);
+          const next = pool[(idx + 1) % pool.length];
+          setMemberShift(targetMember, ds, next);
           saveLocal();
-          patchCell(ds);
           updateSaveBtn();
         }
-        renderDetailCard();
+        renderAll();
       };
 
       frag.appendChild(cell);
@@ -1365,7 +1165,6 @@
 
     grid.innerHTML = "";
     grid.appendChild(frag);
-
     renderDetailCard();
     if (state.tab === "mutual") renderMutualPage();
     renderSettingsPage();
@@ -1376,54 +1175,32 @@
     const ds = state.selectedDate;
     const [y, m, d] = ds.split("-").map(Number);
     const dowName = WEEK_NAMES[new Date(y, m - 1, d).getDay()];
-    const n1 = state.config.name1 || "정현";
-    const n2 = state.config.name2 || "박재진";
-    const jh = state.shiftsJh[ds] || "-";
-    const jj = getJjShift(ds);
+    const members = state.config.members;
+    const summary = getDaySummary(ds);
     const holiday = KR_HOLIDAYS[ds] ? ` · ${KR_HOLIDAYS[ds]}` : "";
 
     document.getElementById("detail-title").textContent =
-      `${m}월 ${d}일 (${dowName})${holiday} · ${n1} ${jh} | ${n2} ${jj}`;
+      `${m}월 ${d}일 (${dowName})${holiday} · ${summary.offCount}/${summary.total} 휴무`;
 
     const editor = document.getElementById("shift-editor");
     editor.classList.toggle("hidden", !state.editorOpen);
 
     if (state.editorOpen) {
-      const jhOpts = ["D", "N", "E", "off", ""];
-      const jhGroup = document.getElementById("ed-jh-group");
-      jhGroup.innerHTML = jhOpts.map((opt) => {
-        const active = (state.shiftsJh[ds] || "") === opt ? "active" : "";
-        return `<button class="opt-btn ${active}" data-jh="${opt}">${opt || "-"}</button>`;
+      const seq = getPatternList();
+      const opts = Array.from(new Set(["", ...JH_CYCLE, "당", "비", "휴", "연차", "가능", "불가", ...seq]));
+      editor.innerHTML = members.map((member, idx) => {
+        const cur = getMemberShift(member, ds, idx);
+        const chips = opts.slice(0, 8).map((opt) =>
+          `<button class="opt-btn ${cur === opt ? "active" : ""}" data-m="${escapeHtml(member)}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
+        ).join("");
+        return `<div class="editor-row"><span class="editor-label">${escapeHtml(member)}</span><div class="chip-group">${chips}</div></div>`;
       }).join("");
-      jhGroup.querySelectorAll(".opt-btn").forEach((btn) => {
-        btn.onclick = () => {
-          const val = btn.dataset.jh;
-          if (val) state.shiftsJh[ds] = val;
-          else delete state.shiftsJh[ds];
-          dirty.shiftsJh[ds] = val;
-          saveLocal();
-          patchCell(ds);
-          renderDetailCard();
-          updateSaveBtn();
-        };
-      });
 
-      const jjOpts = ["", "휴", "연차", "대근", "당", "비"];
-      const jjGroup = document.getElementById("ed-jj-group");
-      jjGroup.innerHTML = jjOpts.map((opt) => {
-        const active = (state.shiftsJj[ds] || "") === opt ? "active" : "";
-        return `<button class="opt-btn ${active}" data-jj="${opt}">${opt || "자동"}</button>`;
-      }).join("");
-      jjGroup.querySelectorAll(".opt-btn").forEach((btn) => {
+      editor.querySelectorAll(".opt-btn").forEach((btn) => {
         btn.onclick = () => {
-          const val = btn.dataset.jj;
-          if (val) state.shiftsJj[ds] = val;
-          else delete state.shiftsJj[ds];
-          dirty.shiftsJj[ds] = val;
+          setMemberShift(btn.dataset.m, ds, btn.dataset.v);
           saveLocal();
-          patchCell(ds);
-          renderDetailCard();
-          updateSaveBtn();
+          renderAll();
         };
       });
     }
@@ -1443,100 +1220,94 @@
       btn.onclick = () => {
         const id = btn.dataset.del;
         state.events = state.events.filter((e) => e.id !== id);
-        if (dirty.addedEvents[id]) {
-          delete dirty.addedEvents[id];
-        } else {
-          dirty.deletedEventIds[id] = true;
-        }
+        if (dirty.addedEvents[id]) delete dirty.addedEvents[id];
+        else dirty.deletedEventIds[id] = true;
         saveLocal();
-        patchCell(ds);
-        renderDetailCard();
-        updateSaveBtn();
+        renderAll();
       };
     });
   }
 
   function renderMutualPage() {
     const daysInMonth = new Date(state.year, state.month, 0).getDate();
-    const mutualList = [];
+    const rows = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = fmtDate(state.year, state.month, d);
-      if (isMutualOff(ds)) mutualList.push(ds);
+      const s = getDaySummary(ds);
+      if (s.offCount >= 2) rows.push({ ds, ...s });
     }
-
     document.getElementById("mutual-page-title").textContent =
-      `${state.year}년 ${state.month}월 같이 쉬는 날 (${mutualList.length}일)`;
+      `${state.year}년 ${state.month}월 같이 쉬는 날 (${rows.filter((r) => r.isMutual).length}일 전원 일치)`;
     const box = document.getElementById("mutual-full-list");
-    if (!mutualList.length) {
+    if (!rows.length) {
       box.innerHTML = `<div style="font-size:13px;color:#64748B;padding:8px 0;">이번 달에는 겹치는 휴무일이 없습니다.</div>`;
       return;
     }
-    box.innerHTML = mutualList.map((ds) => {
-      const [y, m, d] = ds.split("-").map(Number);
+    box.innerHTML = rows.map((r) => {
+      const [y, m, d] = r.ds.split("-").map(Number);
       const dow = WEEK_NAMES[new Date(y, m - 1, d).getDay()];
-      const holiday = KR_HOLIDAYS[ds] ? ` · ${KR_HOLIDAYS[ds]}` : "";
-      const evs = state.events.filter((e) => e.date === ds).map((e) => e.title).join(", ");
       return `
         <div class="off-list-item">
           <div>
-            <strong>${m}월 ${d}일 (${dow})${holiday}</strong>
-            <div style="font-size:12px;color:#64748B;">${escapeHtml(evs || "일정 없음")}</div>
+            <strong>${m}월 ${d}일 (${dow})</strong>
+            <div style="font-size:12px;color:#64748B;">${r.statuses.map((st, i) => `${state.config.members[i]}:${st || "-"}`).join(" · ")}</div>
           </div>
-          <span class="mini-off">둘 다 휴무</span>
+          <span class="mini-off">${r.isMutual ? "전원 일치" : `${r.offCount}/${r.total} 휴무`}</span>
         </div>
       `;
     }).join("");
   }
 
   function renderSettingsPage() {
-    document.querySelectorAll("#team-buttons .seg-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.team === state.config.jjTeam);
+    const seq = state.config.patternSeq || "";
+    document.querySelectorAll("#pattern-presets .seg-btn, #pattern-presets-2 .seg-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.preset === seq);
     });
     document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.theme === state.config.offTheme);
     });
-    document.getElementById("inp-name1").value = state.config.name1 || "";
-    document.getElementById("inp-name2").value = state.config.name2 || "";
+    document.getElementById("inp-pattern-seq").value = state.config.patternSeq || "";
+    document.getElementById("inp-pattern-anchor").value = state.config.patternAnchor || "2026-12-30";
+    document.getElementById("inp-off-keywords").value = state.config.offKeywords || "비,휴,off,연차,가능";
+    document.getElementById("inp-members").value = (state.config.members || []).join(", ");
     document.getElementById("inp-pin").value = state.config.pin || "";
-    document.getElementById("inp-script-url").value = getActiveUrl();
+    document.getElementById("inp-script-url").value = SCRIPT_URL || state.customUrl || "";
   }
 
-  function showStats(person) {
+  function openRoomModal() {
+    const list = loadRoomsIndex();
+    const box = document.getElementById("room-list-box");
+    box.innerHTML = list.map((r) => `
+      <div class="room-card ${r.id === state.roomId ? "active" : ""}">
+        <div>
+          <strong style="font-size:13.5px;">${escapeHtml(r.title)}</strong>
+          <div style="font-size:11.5px;color:#64748B;">코드: ${escapeHtml(r.id)} · ${(r.members || []).join(", ")}</div>
+        </div>
+        <button class="secondary-btn" data-go="${escapeHtml(r.id)}">${r.id === state.roomId ? "현재 방" : "이동"}</button>
+      </div>
+    `).join("");
+    box.querySelectorAll("[data-go]").forEach((btn) => {
+      btn.onclick = () => {
+        if (btn.dataset.go !== state.roomId) window.location.href = buildRoomUrl(btn.dataset.go);
+      };
+    });
+    document.getElementById("room-modal").classList.remove("hidden");
+  }
+
+  function showStats(pidx) {
+    const member = state.config.members[pidx] || "참여자";
     const daysInMonth = new Date(state.year, state.month, 0).getDate();
     const counts = {};
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = fmtDate(state.year, state.month, d);
-      const s = person === 1 ? (state.shiftsJh[ds] || "미입력") : getJjShift(ds);
+      const s = getMemberShift(member, ds, pidx) || "미입력";
       counts[s] = (counts[s] || 0) + 1;
     }
-    const name = person === 1 ? state.config.name1 : state.config.name2;
-    document.getElementById("stat-modal-title").textContent = `${state.month}월 ${name} 근무 통계`;
+    document.getElementById("stat-modal-title").textContent = `${state.month}월 ${member} 요약`;
     document.getElementById("stat-modal-body").innerHTML = Object.entries(counts)
       .map(([k, v]) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(k)}</span><strong>${v}일</strong></div>`)
       .join("");
     document.getElementById("stat-modal").classList.remove("hidden");
-  }
-
-  function toggleMutualHighlight() {
-    const nextVal = isMutualHighlightOn() ? "0" : "1";
-    state.config.showMutual = nextVal;
-    dirty.config.showMutual = nextVal;
-    saveLocal();
-    renderAll();
-  }
-
-  function checkDateRollover() {
-    const fresh = getTodayParts();
-    if (fresh.str !== todayCache.str) {
-      const monthChanged = fresh.year !== todayCache.year || fresh.month !== todayCache.month;
-      todayCache = fresh;
-      if (monthChanged) {
-        state.year = fresh.year;
-        state.month = fresh.month;
-        state.selectedDate = fresh.str;
-      }
-      renderAll();
-    }
   }
 
   let enteredPin = "";
@@ -1552,38 +1323,25 @@
     }
   }
   function updatePinDots() {
-    document.querySelectorAll("#pin-dots .pin-dot").forEach((dot, idx) => {
-      dot.classList.toggle("filled", idx < enteredPin.length);
-    });
+    document.querySelectorAll("#pin-dots .pin-dot").forEach((dot, idx) => dot.classList.toggle("filled", idx < enteredPin.length));
   }
   function initKeypad() {
     const keys = ["1","2","3","4","5","6","7","8","9","","0","←"];
     const pad = document.getElementById("keypad");
-    pad.innerHTML = keys.map((k) =>
-      k ? `<button class="key-btn" data-k="${k}">${k}</button>` : `<div></div>`
-    ).join("");
+    pad.innerHTML = keys.map((k) => k ? `<button class="key-btn" data-k="${k}">${k}</button>` : `<div></div>`).join("");
     pad.querySelectorAll(".key-btn").forEach((btn) => {
       btn.onclick = () => {
         const k = btn.dataset.k;
-        if (k === "←") {
-          enteredPin = enteredPin.slice(0, -1);
-          updatePinDots();
-          return;
-        }
+        if (k === "←") { enteredPin = enteredPin.slice(0, -1); updatePinDots(); return; }
         if (enteredPin.length < 4) {
-          enteredPin += k;
-          updatePinDots();
+          enteredPin += k; updatePinDots();
           if (enteredPin.length === 4) {
             if (enteredPin === state.config.pin) {
               sessionStorage.setItem("unlocked_pin", enteredPin);
               document.getElementById("lock-screen").classList.add("hidden");
             } else {
               document.getElementById("lock-msg").textContent = "비밀번호가 일치하지 않습니다";
-              setTimeout(() => {
-                enteredPin = "";
-                updatePinDots();
-                document.getElementById("lock-msg").textContent = "비밀번호 4자리를 입력하세요";
-              }, 500);
+              setTimeout(() => { enteredPin = ""; updatePinDots(); document.getElementById("lock-msg").textContent = "비밀번호 4자리를 입력하세요"; }, 500);
             }
           }
         }
@@ -1591,34 +1349,93 @@
     });
   }
 
-  document.getElementById("prev-month").onclick = () => {
-    state.month--;
-    if (state.month < 1) { state.month = 12; state.year--; }
-    renderAll();
-  };
-  document.getElementById("next-month").onclick = () => {
-    state.month++;
-    if (state.month > 12) { state.month = 1; state.year++; }
-    renderAll();
-  };
-  document.getElementById("today-btn").onclick = () => {
-    todayCache = getTodayParts();
-    state.year = todayCache.year;
-    state.month = todayCache.month;
-    state.selectedDate = todayCache.str;
-    renderAll();
-  };
-  document.getElementById("mutual-toggle-wrap").onclick = toggleMutualHighlight;
-  document.getElementById("setting-mutual-switch").onclick = toggleMutualHighlight;
+  /* Events */
+  document.getElementById("room-switcher-btn").onclick = openRoomModal;
+  document.getElementById("open-room-modal-btn").onclick = openRoomModal;
+  document.getElementById("close-room-modal").onclick = () => document.getElementById("room-modal").classList.add("hidden");
 
-  document.getElementById("touch-toggle-wrap").onclick = () => {
-    state.touchMode = !state.touchMode;
-    document.getElementById("touch-switch").classList.toggle("on", state.touchMode);
+  document.getElementById("copy-invite-btn").onclick = async () => {
+    const link = buildRoomUrl(state.roomId);
+    try { await navigator.clipboard.writeText(link); alert("초대 링크를 복사했습니다:\n" + link); }
+    catch (e) { prompt("아래 링크를 복사하세요", link); }
   };
-  document.getElementById("toggle-editor-btn").onclick = () => {
-    state.editorOpen = !state.editorOpen;
-    renderDetailCard();
+
+  document.getElementById("create-room-btn").onclick = () => {
+    const title = (document.getElementById("new-room-title").value || "").trim() || "새 일정 방";
+    const members = (document.getElementById("new-room-members").value || "박재진, 친구A, 친구B")
+      .split(",").map((s) => s.trim()).filter(Boolean);
+    const inherit = document.getElementById("new-room-inherit").checked;
+    const newId = genRoomCode();
+    const initialData = {
+      memberShifts: {},
+      events: [],
+      config: {
+        roomTitle: title,
+        members: members.length >= 2 ? members : ["박재진", "친구A"],
+        patternSeq: inherit ? state.config.patternSeq : "",
+        patternAnchor: inherit ? state.config.patternAnchor : state.config.patternAnchor,
+        offKeywords: state.config.offKeywords,
+        offTheme: state.config.offTheme,
+        pin: "",
+        showMutual: "1"
+      },
+      customUrl: state.customUrl,
+      dirty: { memberShifts: {}, addedEvents: {}, deletedEventIds: {}, config: {} }
+    };
+    localStorage.setItem(storageKeyForRoom(newId), JSON.stringify(initialData));
+    upsertRoomIndex({ id: newId, title, members: initialData.config.members });
+    window.location.href = buildRoomUrl(newId);
   };
+
+  document.querySelectorAll("#pattern-presets .seg-btn, #pattern-presets-2 .seg-btn").forEach((btn) => {
+    btn.onclick = () => {
+      document.getElementById("inp-pattern-seq").value = btn.dataset.preset;
+      state.config.patternSeq = btn.dataset.preset;
+      dirty.config.patternSeq = btn.dataset.preset;
+      saveLocal();
+      renderAll();
+    };
+  });
+
+  document.getElementById("save-pattern-btn").onclick = () => {
+    const seq = document.getElementById("inp-pattern-seq").value.trim();
+    const anchor = document.getElementById("inp-pattern-anchor").value || "2026-12-30";
+    const kw = document.getElementById("inp-off-keywords").value.trim() || "비,휴,off,연차";
+    state.config.patternSeq = seq;
+    state.config.patternAnchor = anchor;
+    state.config.offKeywords = kw;
+    dirty.config.patternSeq = seq;
+    dirty.config.patternAnchor = anchor;
+    dirty.config.offKeywords = kw;
+    saveLocal();
+    renderAll();
+    alert("근무 패턴이 적용되었습니다. 상단 '저장'으로 동기화할 수 있습니다.");
+  };
+
+  document.getElementById("save-members-btn").onclick = () => {
+    const arr = document.getElementById("inp-members").value.split(",").map((s) => s.trim()).filter(Boolean);
+    if (arr.length < 2) { alert("참여자는 최소 2명 이상 입력해 주세요."); return; }
+    state.config.members = arr;
+    dirty.config.members = arr.join(",");
+    saveLocal();
+    renderAll();
+  };
+
+  document.getElementById("prev-month").onclick = () => { state.month--; if (state.month < 1) { state.month = 12; state.year--; } renderAll(); };
+  document.getElementById("next-month").onclick = () => { state.month++; if (state.month > 12) { state.month = 1; state.year++; } renderAll(); };
+  document.getElementById("today-btn").onclick = () => { todayCache = getTodayParts(); state.year = todayCache.year; state.month = todayCache.month; state.selectedDate = todayCache.str; renderAll(); };
+
+  const toggleMutual = () => {
+    const next = isMutualHighlightOn() ? "0" : "1";
+    state.config.showMutual = next;
+    dirty.config.showMutual = next;
+    saveLocal();
+    renderAll();
+  };
+  document.getElementById("mutual-toggle-wrap").onclick = toggleMutual;
+  document.getElementById("setting-mutual-switch").onclick = toggleMutual;
+  document.getElementById("touch-toggle-wrap").onclick = () => { state.touchMode = !state.touchMode; renderAll(); };
+  document.getElementById("toggle-editor-btn").onclick = () => { state.editorOpen = !state.editorOpen; renderDetailCard(); };
 
   document.getElementById("event-form").onsubmit = (e) => {
     e.preventDefault();
@@ -1626,20 +1443,12 @@
     const timeEl = document.getElementById("ev-time-input");
     const title = titleEl.value.trim();
     if (!title) return;
-    const ev = {
-      id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-      date: state.selectedDate,
-      title,
-      time: timeEl.value || ""
-    };
+    const ev = { id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000), date: state.selectedDate, title, time: timeEl.value || "" };
     state.events.push(ev);
     dirty.addedEvents[ev.id] = ev;
-    titleEl.value = "";
-    timeEl.value = "";
+    titleEl.value = ""; timeEl.value = "";
     saveLocal();
-    patchCell(state.selectedDate);
-    renderDetailCard();
-    updateSaveBtn();
+    renderAll();
   };
 
   document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -1654,15 +1463,6 @@
     };
   });
 
-  document.querySelectorAll("#team-buttons .seg-btn").forEach((btn) => {
-    btn.onclick = () => {
-      state.config.jjTeam = btn.dataset.team;
-      dirty.config.jjTeam = state.config.jjTeam;
-      saveLocal();
-      renderAll();
-    };
-  });
-
   document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
     btn.onclick = () => {
       state.config.offTheme = btn.dataset.theme;
@@ -1673,27 +1473,15 @@
     };
   });
 
-  document.getElementById("save-names-btn").onclick = () => {
-    state.config.name1 = document.getElementById("inp-name1").value.trim() || "정현";
-    state.config.name2 = document.getElementById("inp-name2").value.trim() || "박재진";
-    dirty.config.name1 = state.config.name1;
-    dirty.config.name2 = state.config.name2;
-    saveLocal();
-    renderAll();
-  };
-
   document.getElementById("save-pin-btn").onclick = () => {
     const val = document.getElementById("inp-pin").value.trim();
-    if (val && !/^\d{4}$/.test(val)) {
-      alert("비밀번호는 숫자 4자리로 입력해 주세요.");
-      return;
-    }
+    if (val && !/^\d{4}$/.test(val)) { alert("비밀번호는 숫자 4자리로 입력해 주세요."); return; }
     state.config.pin = val;
     dirty.config.pin = val;
     if (val) sessionStorage.setItem("unlocked_pin", val);
     saveLocal();
     updateSaveBtn();
-    alert(val ? "비밀번호가 적용되었습니다. 상단 '저장' 버튼을 눌러 동기화해 주세요." : "비밀번호가 해제되었습니다. 상단 '저장' 버튼을 눌러 주세요.");
+    alert(val ? "비밀번호가 적용되었습니다." : "비밀번호가 해제되었습니다.");
   };
 
   document.getElementById("save-url-btn").onclick = () => {
@@ -1701,30 +1489,9 @@
     saveLocal();
     pullFromSheet(true);
   };
-
   document.getElementById("save-sync-btn").onclick = () => batchSaveToSheet();
-
-  document.getElementById("refresh-btn").onclick = () => {
-    if (isDirty()) {
-      const ok = confirm("저장하지 않은 변경 사항이 있습니다. 새로고침하면 변경 내용이 사라집니다. 계속할까요?");
-      if (!ok) return;
-    }
-    pullFromSheet(true);
-  };
-
-  document.getElementById("stat-p1").onclick = () => showStats(1);
-  document.getElementById("stat-p2").onclick = () => showStats(2);
-  document.getElementById("close-stat-modal").onclick = () => {
-    document.getElementById("stat-modal").classList.add("hidden");
-  };
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      checkDateRollover();
-      if (!isDirty()) pullFromSheet(false);
-    }
-  });
-  setInterval(checkDateRollover, 60000);
+  document.getElementById("refresh-btn").onclick = () => pullFromSheet(true);
+  document.getElementById("close-stat-modal").onclick = () => document.getElementById("stat-modal").classList.add("hidden");
 
   setupAppIcon();
   initKeypad();
