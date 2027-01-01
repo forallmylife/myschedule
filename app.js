@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v5";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v5";
+const MY_DATA_KEY = "myschedule_personal_v7";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v7";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -30,7 +30,7 @@ const THEMES = {
 };
 
 const FLEX_CYCLE = ["D", "E", "N", "off"];
-const OFF_SET = new Set(["비", "휴", "off", "연차", "휴무", "가능"]);
+const OFF_SET = new Set(["비", "휴", "off", "연차", "휴가", "휴무", "가능"]);
 const WEEK_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
 function pad2(n) { return String(n).padStart(2, "0"); }
@@ -62,11 +62,13 @@ let todayCache = getTodayParts();
 
 let personal = {
   name: "박재진",
-  workMode: "fixed",      // "fixed" | "flexible" (변동근무)
-  fixedType: "dangbibi",  // "dangbibi" | "9to6"
-  team: "team3",          // "team1" | "team2" | "team3"
-  manualShifts: {},
-  events: [],
+  workMode: "fixed",       // "fixed" | "flexible" (변동근무)
+  fixedType: "dangbibi",   // "dangbibi" | "9to6"
+  team: "team3",           // "team1" | "team2" | "team3"
+  manualShifts: {},        // { "YYYY-MM-DD": "휴가" | "D" ... }
+  prevShifts: {},          // 길게 누르기 토글 복구용 이전 근무 저장
+  events: [],              // 첫 번째 탭 개인 일정 메모
+  sharePersonalMemo: "0",  // 기본값: 적용안함 ("0")
   offTheme: "pink",
   showMutual: "1",
   customUrl: ""
@@ -78,13 +80,17 @@ let ui = {
   year: todayCache.year,
   month: todayCache.month,
   selectedDate: todayCache.str,
-  touchMode: false,       // 변동근무일 때만 활성화 가능
-  editorOpen: false
+  touchMode: false,
+  editorOpen: false,
+  newRoomColor: "pink",
+  editingRoomId: null,
+  editingRoomColor: "pink"
 };
 
 let roomData = {
   roomId: DEFAULT_COUPLE_ROOM,
   roomTitle: "정현·박재진",
+  roomColor: "pink",
   members: ["정현", "박재진"],
   memberShifts: {},
   memberProfiles: {},
@@ -103,25 +109,40 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v5_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v7_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
     const raw = localStorage.getItem(ROOMS_INDEX_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    if (!list.some((r) => r.id === DEFAULT_COUPLE_ROOM)) {
-      list.unshift({ id: DEFAULT_COUPLE_ROOM, title: "정현·박재진", members: ["정현", "박재진"] });
-    }
-    return list;
+    if (raw) return JSON.parse(raw);
+    const initial = [{ id: DEFAULT_COUPLE_ROOM, title: "정현·박재진", members: ["정현", "박재진"], color: "pink" }];
+    localStorage.setItem(ROOMS_INDEX_KEY, JSON.stringify(initial));
+    return initial;
   } catch (e) {
-    return [{ id: DEFAULT_COUPLE_ROOM, title: "정현·박재진", members: ["정현", "박재진"] }];
+    return [{ id: DEFAULT_COUPLE_ROOM, title: "정현·박재진", members: ["정현", "박재진"], color: "pink" }];
   }
 }
 
-function upsertRoomIndex(entry) {
-  const list = loadRoomsIndex().filter((r) => r.id !== entry.id);
-  list.unshift(entry);
+function saveRoomsIndex(list) {
   localStorage.setItem(ROOMS_INDEX_KEY, JSON.stringify(list.slice(0, 30)));
+}
+
+function upsertRoomIndex(entry) {
+  const existing = loadRoomsIndex().find((r) => r.id === entry.id);
+  const merged = {
+    color: (existing && existing.color) || "pink",
+    ...existing,
+    ...entry
+  };
+  const list = loadRoomsIndex().filter((r) => r.id !== entry.id);
+  list.unshift(merged);
+  saveRoomsIndex(list);
+}
+
+function removeRoomFromIndex(roomId) {
+  const list = loadRoomsIndex().filter((r) => r.id !== roomId);
+  saveRoomsIndex(list);
+  localStorage.removeItem(storageKeyForRoom(roomId));
 }
 
 function savePersonalLocal() {
@@ -133,6 +154,7 @@ function loadPersonalLocal() {
     const raw = localStorage.getItem(MY_DATA_KEY);
     if (raw) personal = { ...personal, ...JSON.parse(raw) };
   } catch (e) {}
+  if (!personal.prevShifts) personal.prevShifts = {};
   ui.touchMode = (personal.workMode === "flexible");
 }
 
@@ -142,7 +164,8 @@ function saveRoomLocal() {
   upsertRoomIndex({
     id: roomData.roomId,
     title: roomData.roomTitle,
-    members: roomData.members
+    members: roomData.members,
+    color: roomData.roomColor || "pink"
   });
 }
 
@@ -151,6 +174,7 @@ function loadRoomLocal(roomId) {
   roomData = {
     roomId,
     roomTitle: idxEntry ? idxEntry.title : `공유 방 (${roomId})`,
+    roomColor: (idxEntry && idxEntry.color) || "pink",
     members: idxEntry ? [...idxEntry.members] : [personal.name, "정현"],
     memberShifts: roomId === DEFAULT_COUPLE_ROOM ? { "정현": { ...DEFAULT_SHIFTS_JH } } : {},
     memberProfiles: {},
@@ -172,7 +196,7 @@ function loadRoomLocal(roomId) {
   }
 }
 
-// Sync personal manualShifts & profile into all locally stored rooms
+// '저장' 버튼을 누를 때만 호출되어 내 확정 근무표를 모든 공유방 로컬 데이터에 동기화
 function propagatePersonalToAllRooms() {
   if (!personal.name) return;
   const rooms = loadRoomsIndex();
@@ -184,6 +208,7 @@ function propagatePersonalToAllRooms() {
         : {
             roomId: r.id,
             roomTitle: r.title,
+            roomColor: r.color || "pink",
             members: r.members || [personal.name],
             memberShifts: r.id === DEFAULT_COUPLE_ROOM ? { "정현": { ...DEFAULT_SHIFTS_JH } } : {},
             memberProfiles: {},
@@ -306,10 +331,29 @@ function getMyShiftForDate(dateStr) {
   return calcFixedShift(personal.fixedType, personal.team, dateStr);
 }
 
+// 고정근무 사용자 전용: 길게 누르기 -> '휴가' 토글 (공유방 반영은 상단 '저장' 버튼 시점)
+function toggleLongPressVacation(dateStr) {
+  if (personal.workMode !== "fixed") return;
+  const current = getMyShiftForDate(dateStr);
+  if (current === "휴가") {
+    const prev = personal.prevShifts[dateStr] || "";
+    if (prev) personal.manualShifts[dateStr] = prev;
+    else delete personal.manualShifts[dateStr];
+    delete personal.prevShifts[dateStr];
+    dirty.personalShifts[dateStr] = prev;
+  } else {
+    personal.prevShifts[dateStr] = personal.manualShifts[dateStr] || "";
+    personal.manualShifts[dateStr] = "휴가";
+    dirty.personalShifts[dateStr] = "휴가";
+  }
+  savePersonalLocal();
+  renderAll();
+}
+
 function getRoomMemberShift(member, dateStr, idx) {
-  if (member === personal.name) return getMyShiftForDate(dateStr);
-  const manual = (roomData.memberShifts[member] && roomData.memberShifts[member][dateStr]) || "";
-  if (manual) return manual;
+  // 공유 방에서는 저장된(동기화된) 해당 방의 memberShifts 또는 멤버 프로필 기반 고정근무 표시
+  const savedInRoom = (roomData.memberShifts[member] && roomData.memberShifts[member][dateStr]) || "";
+  if (savedInRoom) return savedInRoom;
   if (idx === 0 && roomData.roomId === DEFAULT_COUPLE_ROOM && member === "정현") {
     return DEFAULT_SHIFTS_JH[dateStr] || "";
   }
@@ -317,7 +361,22 @@ function getRoomMemberShift(member, dateStr, idx) {
   if (prof && prof.workMode === "fixed") {
     return calcFixedShift(prof.fixedType || "dangbibi", prof.team || "team3", dateStr);
   }
+  if (member === personal.name && personal.workMode === "fixed") {
+    return calcFixedShift(personal.fixedType, personal.team, dateStr);
+  }
   return "";
+}
+
+function getEventsForDate(dateStr, inRoom) {
+  if (!inRoom) {
+    return personal.events.filter((e) => e.date === dateStr).map((e) => ({ ...e, isSharedPersonal: false }));
+  }
+  const roomEvs = roomData.events.filter((e) => e.date === dateStr).map((e) => ({ ...e, isSharedPersonal: false }));
+  if (personal.sharePersonalMemo === "1") {
+    const pEvs = personal.events.filter((e) => e.date === dateStr).map((e) => ({ ...e, isSharedPersonal: true }));
+    return [...roomEvs, ...pEvs];
+  }
+  return roomEvs;
 }
 
 function isOffStatus(st) {
@@ -342,7 +401,6 @@ function getWorkModeLabel() {
 }
 
 async function syncSaveAll() {
-  // 저장 시 내 근무표의 터치 기능 자동 비활성화 및 모든 공유방에 내 스케줄 반영
   ui.touchMode = false;
   savePersonalLocal();
   propagatePersonalToAllRooms();
@@ -362,7 +420,6 @@ async function syncSaveAll() {
     const sep = base.includes("?") ? "&" : "?";
     const personalRoomId = `personal_${personal.name || "user"}`;
 
-    // 1. Save personal schedule
     const resPersonal = await fetch(`${base}${sep}room=${encodeURIComponent(personalRoomId)}`, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -382,7 +439,6 @@ async function syncSaveAll() {
     });
     const jsonPersonal = await resPersonal.json();
 
-    // 2. Also sync my updated shifts to all joined shared rooms on server
     const rooms = loadRoomsIndex();
     for (const r of rooms) {
       const isCurrentActive = (ui.activeRoomId === r.id);
@@ -395,7 +451,7 @@ async function syncSaveAll() {
           memberShifts: { [personal.name]: { ...personal.manualShifts } },
           addedEvents: isCurrentActive ? Object.values(dirty.roomEventsAdded) : [],
           deletedEventIds: isCurrentActive ? Object.keys(dirty.roomEventsDeleted) : [],
-          config: {}
+          config: isCurrentActive ? { roomTitle: roomData.roomTitle, members: roomData.members.join(",") } : {}
         })
       });
     }
@@ -429,10 +485,6 @@ async function pullCurrentView() {
       if (ui.activeRoomId) {
         if (json.data.memberShifts) {
           roomData.memberShifts = { ...roomData.memberShifts, ...json.data.memberShifts };
-          // 항상 내 최신 첫 번째 탭 스케줄 우선 유지
-          if (personal.name) {
-            roomData.memberShifts[personal.name] = { ...personal.manualShifts };
-          }
         }
         if (json.data.events) roomData.events = json.data.events;
         saveRoomLocal();
@@ -509,7 +561,7 @@ function renderCalendar() {
   document.getElementById("month-label").textContent = `${ui.year}년 ${ui.month}월`;
 
   const pillsEl = document.getElementById("people-pills");
-  pillsEl.innerHTML = members.slice(0, 4).map((m, idx) => {
+  pillsEl.innerHTML = members.map((m, idx) => {
     const isMe = m === personal.name;
     return `<button type="button" class="person-pill ${isMe ? "me" : ""}" data-pidx="${idx}">${isMe ? "❄️" : "🌸"} ${escapeHtml(m)}</button>`;
   }).join("");
@@ -518,10 +570,9 @@ function renderCalendar() {
   });
 
   document.getElementById("legend-names").textContent = !inRoom
-    ? (isFlexible ? "변동근무 · 터치 스위치로 날짜별 입력" : `${getWorkModeLabel()} 자동 표시`)
+    ? (isFlexible ? "변동근무 · 터치 입력 후 상단 저장" : "길게 누르면 휴가 · 상단 저장 버튼으로 반영")
     : (isCouple ? `위 ${members[0]} · 아래 ${members[1]}` : `${members.length}명 전원 휴무 ★ 강조`);
 
-  // 겹침 스위치는 공유 방에서만, 터치 스위치는 첫 번째 탭(내 근무표) + 변동근무 설정일 때만 표시
   document.getElementById("mutual-toggle-wrap").classList.toggle("hidden", !inRoom);
   document.getElementById("mutual-switch").classList.toggle("on", showMutual);
 
@@ -531,7 +582,6 @@ function renderCalendar() {
   if (!showTouchSwitch) ui.touchMode = false;
   document.getElementById("touch-switch").classList.toggle("on", ui.touchMode);
 
-  // 공유 방에서는 근무 수정 버튼 숨김 (각자 첫 번째 탭에서 수정·저장 후 반영)
   const editToggleBtn = document.getElementById("toggle-editor-btn");
   if (editToggleBtn) {
     editToggleBtn.classList.toggle("hidden", inRoom);
@@ -544,7 +594,6 @@ function renderCalendar() {
   const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
   const grid = document.getElementById("cal-grid");
   const frag = document.createDocumentFragment();
-  const activeEvents = inRoom ? roomData.events : personal.events;
 
   for (let i = 0; i < totalCells; i++) {
     let y = ui.year, m = ui.month, d = 0, isOther = false;
@@ -559,7 +608,7 @@ function renderCalendar() {
     const ds = fmtDate(y, m, d);
     const dow = i % 7;
     const holiday = KR_HOLIDAYS[ds] || "";
-    const dayEvs = activeEvents.filter((e) => e.date === ds);
+    const dayEvs = getEventsForDate(ds, inRoom);
 
     const statuses = inRoom
       ? members.map((mem, idx) => getRoomMemberShift(mem, ds, idx))
@@ -611,23 +660,54 @@ function renderCalendar() {
       const memoWrap = document.createElement("div");
       memoWrap.className = "memo-wrap";
       memoWrap.innerHTML = dayEvs.slice(0, 2).map((ev) =>
-        `<div class="memo-bar">${escapeHtml(ev.title)}</div>`
+        `<div class="memo-bar ${ev.isSharedPersonal ? "shared-personal" : ""}">${escapeHtml(ev.title)}</div>`
       ).join("");
       cell.appendChild(memoWrap);
     }
 
+    // Long press (480ms) on Tab 1 ONLY when fixed mode is selected
+    let pressTimer = null;
+    let longPressed = false;
+
+    const startPress = () => {
+      if (inRoom || personal.workMode !== "fixed") return;
+      longPressed = false;
+      pressTimer = setTimeout(() => {
+        longPressed = true;
+        ui.selectedDate = ds;
+        toggleLongPressVacation(ds);
+      }, 480);
+    };
+    const cancelPress = () => {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+
+    cell.addEventListener("pointerdown", startPress);
+    cell.addEventListener("pointerup", cancelPress);
+    cell.addEventListener("pointerleave", cancelPress);
+    cell.addEventListener("pointercancel", cancelPress);
+    cell.addEventListener("contextmenu", (e) => {
+      if (!inRoom) e.preventDefault();
+    });
+
     cell.onclick = () => {
+      if (longPressed) {
+        longPressed = false;
+        return;
+      }
       ui.selectedDate = ds;
-      // 첫 번째 탭(내 근무표) + 변동근무 + 터치 스위치 ON 일 때만 터치로 근무 순환 변경
       if (!inRoom && isFlexible && ui.touchMode) {
         const cur = personal.manualShifts[ds] || "";
         const pool = [...FLEX_CYCLE, ""];
         const next = pool[(pool.indexOf(cur) + 1) % pool.length];
         if (next) personal.manualShifts[ds] = next;
         else delete personal.manualShifts[ds];
+        delete personal.prevShifts[ds];
         dirty.personalShifts[ds] = next;
         savePersonalLocal();
-        propagatePersonalToAllRooms();
         updateSaveBtn();
       }
       renderAll();
@@ -674,7 +754,9 @@ function renderDetailCard() {
   const editor = document.getElementById("shift-editor");
   editor.classList.toggle("hidden", !ui.editorOpen || inRoom);
   if (ui.editorOpen && !inRoom) {
-    const opts = ["", "D", "E", "N", "off", "당", "비", "연차", "9-6"];
+    const opts = personal.workMode === "fixed"
+      ? ["", "휴가", "당", "비", "9-6"]
+      : ["", "D", "E", "N", "off"];
     const cur = personal.manualShifts[ds] || "";
     const chips = opts.map((opt) =>
       `<button type="button" class="opt-btn ${cur === opt ? "active" : ""}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
@@ -686,22 +768,21 @@ function renderDetailCard() {
         const val = btn.dataset.v;
         if (val) personal.manualShifts[ds] = val;
         else delete personal.manualShifts[ds];
+        delete personal.prevShifts[ds];
         dirty.personalShifts[ds] = val;
         savePersonalLocal();
-        propagatePersonalToAllRooms();
         renderAll();
       };
     });
   }
 
-  const activeEvents = inRoom ? roomData.events : personal.events;
-  const dayEvents = activeEvents.filter((e) => e.date === ds);
+  const dayEvents = getEventsForDate(ds, inRoom);
   const listEl = document.getElementById("event-list");
   listEl.innerHTML = dayEvents.length
     ? dayEvents.map((ev) => `
-        <div class="event-item">
-          <span>📅 ${escapeHtml(ev.title)}${ev.time ? ` (${escapeHtml(ev.time)})` : ""}</span>
-          <button type="button" class="del-ev" data-del="${ev.id}">✕</button>
+        <div class="event-item ${ev.isSharedPersonal ? "shared-personal" : ""}">
+          <span>${ev.isSharedPersonal ? "👤" : "📅"} ${escapeHtml(ev.title)}${ev.time ? ` (${escapeHtml(ev.time)})` : ""}</span>
+          ${ev.isSharedPersonal ? "" : `<button type="button" class="del-ev" data-del="${ev.id}">✕</button>`}
         </div>
       `).join("")
     : `<div style="font-size:12.5px;color:#94A3B8;padding:2px 2px 4px;">등록된 일정이 없습니다.</div>`;
@@ -729,18 +810,26 @@ function renderRoomsTab() {
   const rooms = loadRoomsIndex();
   document.getElementById("rooms-list-title").textContent = `참여 중인 공유 방 (${rooms.length}개)`;
   const box = document.getElementById("rooms-box-list");
-  box.innerHTML = rooms.map((r) => `
-    <div class="room-box-item">
-      <div style="min-width:0;">
-        <div class="room-box-title">${escapeHtml(r.title)}</div>
-        <div class="room-box-sub">${escapeHtml((r.members || []).join(" · "))} (${(r.members || []).length}명)</div>
+  if (!rooms.length) {
+    box.innerHTML = `<div style="font-size:13px;color:#64748B;padding:6px 0;">참여 중인 공유 방이 없습니다. 아래에서 새 방을 만들어 보세요.</div>`;
+    return;
+  }
+  box.innerHTML = rooms.map((r) => {
+    const colorCls = "rc-" + (r.color || "pink");
+    return `
+      <div class="room-box-item ${colorCls}">
+        <div style="min-width:0;">
+          <div class="room-box-title">${escapeHtml(r.title)}</div>
+          <div class="room-box-sub">${escapeHtml((r.members || []).join(" · "))} (${(r.members || []).length}명)</div>
+        </div>
+        <div class="room-box-actions">
+          <button type="button" class="share-mini-btn" data-editroom="${escapeHtml(r.id)}">설정</button>
+          <button type="button" class="share-mini-btn" data-share="${escapeHtml(r.id)}">초대</button>
+          <button type="button" class="enter-pill" data-enter="${escapeHtml(r.id)}">입장 ›</button>
+        </div>
       </div>
-      <div class="room-box-actions">
-        <button type="button" class="share-mini-btn" data-share="${escapeHtml(r.id)}">초대</button>
-        <button type="button" class="enter-pill" data-enter="${escapeHtml(r.id)}">입장 ›</button>
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 
   box.querySelectorAll("[data-enter]").forEach((btn) => {
     btn.onclick = () => {
@@ -765,6 +854,27 @@ function renderRoomsTab() {
       }
     };
   });
+
+  box.querySelectorAll("[data-editroom]").forEach((btn) => {
+    btn.onclick = () => openRoomEditModal(btn.dataset.editroom);
+  });
+}
+
+function openRoomEditModal(roomId) {
+  const entry = loadRoomsIndex().find((r) => r.id === roomId);
+  if (!entry) return;
+  ui.editingRoomId = roomId;
+  ui.editingRoomColor = entry.color || "pink";
+  document.getElementById("edit-room-title-input").value = entry.title || "";
+  document.querySelectorAll("[data-ercolor]").forEach((d) => {
+    d.classList.toggle("active", d.dataset.ercolor === ui.editingRoomColor);
+  });
+  document.getElementById("room-edit-modal").classList.remove("hidden");
+}
+
+function closeRoomEditModal() {
+  document.getElementById("room-edit-modal").classList.add("hidden");
+  ui.editingRoomId = null;
 }
 
 function renderSettingsTab() {
@@ -786,6 +896,7 @@ function renderSettingsTab() {
     b.classList.toggle("active", b.dataset.team === personal.team);
   });
 
+  document.getElementById("setting-share-memo-switch").classList.toggle("on", personal.sharePersonalMemo === "1");
   document.getElementById("setting-mutual-switch").classList.toggle("on", personal.showMutual !== "0");
   document.querySelectorAll("#theme-buttons .seg-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.theme === personal.offTheme);
@@ -820,6 +931,7 @@ function closeStatModal() {
 document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.onclick = () => {
     closeStatModal();
+    closeRoomEditModal();
     const tab = btn.dataset.tab;
     ui.mainTab = tab;
     ui.activeRoomId = null;
@@ -860,7 +972,14 @@ document.getElementById("copy-room-link-btn").onclick = async () => {
   }
 };
 
-/* Create Room in Tab 2 */
+/* New Room Color Picker & Creation */
+document.querySelectorAll("[data-rcolor]").forEach((dot) => {
+  dot.onclick = () => {
+    ui.newRoomColor = dot.dataset.rcolor;
+    document.querySelectorAll("[data-rcolor]").forEach((d) => d.classList.toggle("active", d === dot));
+  };
+});
+
 document.getElementById("create-room-btn").onclick = () => {
   const title = (document.getElementById("new-room-title").value || "").trim() || "새 일정 방";
   const members = (document.getElementById("new-room-members").value || `${personal.name}, 정현, 성준`)
@@ -869,6 +988,7 @@ document.getElementById("create-room-btn").onclick = () => {
   roomData = {
     roomId: newId,
     roomTitle: title,
+    roomColor: ui.newRoomColor || "pink",
     members: members.length >= 2 ? members : [personal.name, "정현"],
     memberShifts: {
       [personal.name]: { ...personal.manualShifts }
@@ -888,6 +1008,79 @@ document.getElementById("create-room-btn").onclick = () => {
   document.getElementById("new-room-title").value = "";
   document.getElementById("new-room-members").value = "";
   renderAll();
+};
+
+/* Room Edit & Leave Modal Actions */
+document.querySelectorAll("[data-ercolor]").forEach((dot) => {
+  dot.onclick = () => {
+    ui.editingRoomColor = dot.dataset.ercolor;
+    document.querySelectorAll("[data-ercolor]").forEach((d) => d.classList.toggle("active", d === dot));
+  };
+});
+
+document.getElementById("close-room-edit-modal").onclick = closeRoomEditModal;
+document.getElementById("room-edit-modal").onclick = (e) => {
+  if (e.target.id === "room-edit-modal") closeRoomEditModal();
+};
+
+document.getElementById("save-room-edit-btn").onclick = () => {
+  if (!ui.editingRoomId) return;
+  const newTitle = document.getElementById("edit-room-title-input").value.trim() || "공유 방";
+  upsertRoomIndex({
+    id: ui.editingRoomId,
+    title: newTitle,
+    color: ui.editingRoomColor
+  });
+  try {
+    const raw = localStorage.getItem(storageKeyForRoom(ui.editingRoomId));
+    if (raw) {
+      const rd = JSON.parse(raw);
+      rd.roomTitle = newTitle;
+      rd.roomColor = ui.editingRoomColor;
+      localStorage.setItem(storageKeyForRoom(ui.editingRoomId), JSON.stringify(rd));
+    }
+  } catch (e) {}
+  closeRoomEditModal();
+  renderRoomsTab();
+};
+
+document.getElementById("leave-room-btn").onclick = async () => {
+  const targetId = ui.editingRoomId;
+  if (!targetId) return;
+  const entry = loadRoomsIndex().find((r) => r.id === targetId);
+  if (!entry) return;
+
+  const remaining = (entry.members || []).filter((m) => m !== personal.name);
+
+  if (remaining.length <= 1) {
+    if (!confirm("내가 나가면 1명만 남아 방이 폭파(삭제)됩니다. 나갈까요?")) return;
+    removeRoomFromIndex(targetId);
+  } else {
+    if (!confirm(`'${entry.title}' 방에서 나갈까요? (남은 인원 ${remaining.length}명은 유지됩니다)`)) return;
+    removeRoomFromIndex(targetId);
+
+    const base = getBaseScriptUrl();
+    if (base) {
+      try {
+        const sep = base.includes("?") ? "&" : "?";
+        await fetch(`${base}${sep}room=${encodeURIComponent(targetId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "batchSave",
+            roomId: targetId,
+            memberShifts: {},
+            addedEvents: [],
+            deletedEventIds: [],
+            config: { members: remaining.join(",") }
+          })
+        });
+      } catch (e) {}
+    }
+  }
+
+  closeRoomEditModal();
+  renderRoomsTab();
 };
 
 /* Settings Controls (Tab 3) */
@@ -917,9 +1110,14 @@ document.getElementById("save-profile-btn").onclick = () => {
   ui.touchMode = (personal.workMode === "flexible");
   dirty.personalConfig = true;
   savePersonalLocal();
-  propagatePersonalToAllRooms();
   ui.activeRoomId = null;
   ui.mainTab = "my";
+  renderAll();
+};
+
+document.getElementById("setting-share-memo-switch").onclick = () => {
+  personal.sharePersonalMemo = personal.sharePersonalMemo === "1" ? "0" : "1";
+  savePersonalLocal();
   renderAll();
 };
 
@@ -992,7 +1190,6 @@ document.getElementById("stat-modal").onclick = (e) => {
 /* Init */
 setupAppIcon();
 loadPersonalLocal();
-propagatePersonalToAllRooms();
 applyTheme();
 
 const urlRoom = getInitialRoomFromUrl();
