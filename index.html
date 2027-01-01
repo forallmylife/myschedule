@@ -10,7 +10,7 @@
   <title>나의 일정</title>
   <link id="favicon-link" rel="icon" type="image/png" />
   <link id="apple-icon-link" rel="apple-touch-icon" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
 
@@ -55,7 +55,7 @@
     </div>
 
     <div class="control-row">
-      <span class="legend-names" id="legend-names">설정된 근무패턴 자동 표시</span>
+      <span class="legend-names" id="legend-names">길게 누르면 휴가 · 상단 저장 버튼으로 반영</span>
       <div class="toggles-inline">
         <div class="toggle-wrap" id="mutual-toggle-wrap">
           <span>겹침</span>
@@ -126,7 +126,7 @@
   <div id="view-settings" class="page-pad hidden">
     <div class="section-card">
       <div class="section-title">내 프로필 & 근무표 설정</div>
-      <p class="hint">첫 번째 탭(내 근무표)과 모든 공유 방에 자동으로 연동되는 내 근무 방식을 설정합니다. 날짜칸을 길게 누르면 휴가로 전환됩니다.</p>
+      <p class="hint">고정근무는 날짜 칸을 길게 눌러 휴가로 전환한 뒤 상단 저장 버튼을 누르면 공유 방에 반영됩니다.</p>
       <div class="field-row">
         <input type="text" id="inp-my-name" placeholder="내 이름 (예: 박재진)" />
       </div>
@@ -160,7 +160,7 @@
       <div id="flexible-panel" class="sub-panel hidden">
         <div style="font-size:12.5px;font-weight:800;color:#0F172A;margin-bottom:4px;">변동근무 수동 터치 모드</div>
         <p class="hint" style="margin:0;">
-          자동 주기 없이 <strong>첫 번째 탭(내 근무표)에서 날짜를 터치할 때마다 D → E → N → off 순서로 직접 입력</strong>하여 저장합니다.
+          자동 주기 없이 <strong>첫 번째 탭(내 근무표)에서 날짜를 터치할 때마다 D → E → N → off 순서로 직접 입력</strong>한 뒤 저장 버튼으로 반영합니다.
         </p>
       </div>
 
@@ -255,6 +255,6 @@
   </div>
 </div>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
