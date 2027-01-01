@@ -126,13 +126,17 @@ function upsertRoomIndex(entry) {
 }
 
 function savePersonalLocal() {
+  personal.pin = "";
   localStorage.setItem(MY_DATA_KEY, JSON.stringify(personal));
 }
 
 function loadPersonalLocal() {
   try {
     const raw = localStorage.getItem(MY_DATA_KEY);
-    if (raw) personal = { ...personal, ...JSON.parse(raw) };
+    if (raw) {
+      personal = { ...personal, ...JSON.parse(raw) };
+      personal.pin = "";
+    }
   } catch (e) {}
 }
 
@@ -333,7 +337,8 @@ async function syncSaveAll() {
           myName: personal.name,
           workMode: personal.workMode,
           fixedType: personal.fixedType,
-          team: personal.team
+          team: personal.team,
+          pin: ""
         }
       })
     });
@@ -730,7 +735,8 @@ function renderSettingsTab() {
   document.querySelectorAll("#theme-buttons .seg-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.theme === personal.offTheme);
   });
-  document.getElementById("inp-pin").value = personal.pin || "";
+  const pinInput = document.getElementById("inp-pin");
+  if (pinInput) pinInput.value = "";
   document.getElementById("inp-script-url").value = SCRIPT_URL || personal.customUrl || "";
 }
 
@@ -750,45 +756,6 @@ function showStats(pidx) {
     .map(([k, v]) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(k)}</span><strong>${v}일</strong></div>`)
     .join("");
   document.getElementById("stat-modal").classList.remove("hidden");
-}
-
-let enteredPin = "";
-function checkPinLock() {
-  const pin = (personal.pin || "").trim();
-  const lockEl = document.getElementById("lock-screen");
-  if (pin.length === 4 && sessionStorage.getItem("unlocked_pin") !== pin) {
-    enteredPin = "";
-    updatePinDots();
-    lockEl.classList.remove("hidden");
-  } else {
-    lockEl.classList.add("hidden");
-  }
-}
-function updatePinDots() {
-  document.querySelectorAll("#pin-dots .pin-dot").forEach((dot, idx) => dot.classList.toggle("filled", idx < enteredPin.length));
-}
-function initKeypad() {
-  const keys = ["1","2","3","4","5","6","7","8","9","","0","←"];
-  const pad = document.getElementById("keypad");
-  pad.innerHTML = keys.map((k) => k ? `<button class="key-btn" data-k="${k}">${k}</button>` : `<div></div>`).join("");
-  pad.querySelectorAll(".key-btn").forEach((btn) => {
-    btn.onclick = () => {
-      const k = btn.dataset.k;
-      if (k === "←") { enteredPin = enteredPin.slice(0, -1); updatePinDots(); return; }
-      if (enteredPin.length < 4) {
-        enteredPin += k; updatePinDots();
-        if (enteredPin.length === 4) {
-          if (enteredPin === personal.pin) {
-            sessionStorage.setItem("unlocked_pin", enteredPin);
-            document.getElementById("lock-screen").classList.add("hidden");
-          } else {
-            document.getElementById("lock-msg").textContent = "비밀번호가 일치하지 않습니다";
-            setTimeout(() => { enteredPin = ""; updatePinDots(); document.getElementById("lock-msg").textContent = "비밀번호 4자리를 입력하세요"; }, 500);
-          }
-        }
-      }
-    };
-  });
 }
 
 /* Bottom Navigation */
@@ -911,14 +878,14 @@ document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
   };
 });
 
-document.getElementById("save-pin-btn").onclick = () => {
-  const val = document.getElementById("inp-pin").value.trim();
-  if (val && !/^\d{4}$/.test(val)) { alert("비밀번호는 숫자 4자리로 입력해 주세요."); return; }
-  personal.pin = val;
-  if (val) sessionStorage.setItem("unlocked_pin", val);
-  savePersonalLocal();
-  alert(val ? "비밀번호가 적용되었습니다." : "비밀번호가 해제되었습니다.");
-};
+const savePinBtn = document.getElementById("save-pin-btn");
+if (savePinBtn) {
+  savePinBtn.onclick = () => {
+    personal.pin = "";
+    savePersonalLocal();
+    alert("비밀번호 잠금 기능은 비활성화되어 있습니다.");
+  };
+}
 
 document.getElementById("save-url-btn").onclick = () => {
   personal.customUrl = document.getElementById("inp-script-url").value.trim();
@@ -958,12 +925,13 @@ document.getElementById("save-sync-btn").onclick = () => syncSaveAll();
 document.getElementById("refresh-btn").onclick = () => pullCurrentView();
 document.getElementById("close-stat-modal").onclick = () => document.getElementById("stat-modal").classList.add("hidden");
 
-/* Init */
+/* Init (PIN lock disabled) */
+const lockScreenEl = document.getElementById("lock-screen");
+if (lockScreenEl) lockScreenEl.classList.add("hidden");
+
 setupAppIcon();
-initKeypad();
 loadPersonalLocal();
 applyTheme();
-checkPinLock();
 
 const urlRoom = getInitialRoomFromUrl();
 if (urlRoom) {
