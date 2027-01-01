@@ -65,7 +65,9 @@ let personal = {
   workMode: "fixed",       // "fixed" | "flexible" (변동근무)
   fixedType: "dangbibi",   // "dangbibi" | "9to6"
   team: "team3",           // "team1" | "team2" | "team3"
-  manualShifts: {},        // { "YYYY-MM-DD": "휴가" | "D" ... }
+  manualShifts: {},        // 호환용 활성 근무 맵
+  flexibleShifts: {},      // 변동근무 전용 수동 입력 맵
+  fixedOverrides: {},      // 고정근무 전용 수동 덮어쓰기(휴가 등) 맵
   prevShifts: {},          // 길게 누르기 토글 복구용 이전 근무 저장
   events: [],              // 첫 번째 탭 개인 일정 메모
   sharePersonalMemo: "0",  // 기본값: 적용안함 ("0")
@@ -160,6 +162,19 @@ function loadPersonalLocal() {
     if (raw) personal = { ...personal, ...JSON.parse(raw) };
   } catch (e) {}
   if (!personal.prevShifts) personal.prevShifts = {};
+  if (!personal.flexibleShifts) personal.flexibleShifts = {};
+  if (!personal.fixedOverrides) personal.fixedOverrides = {};
+  // 기존 manualShifts 데이터 마이그레이션
+  if (personal.manualShifts && Object.keys(personal.manualShifts).length > 0) {
+    Object.entries(personal.manualShifts).forEach(([ds, val]) => {
+      if (!val) return;
+      if (FLEX_CYCLE.includes(val) && !personal.flexibleShifts[ds]) {
+        personal.flexibleShifts[ds] = val;
+      } else if (!FLEX_CYCLE.includes(val) && !personal.fixedOverrides[ds]) {
+        personal.fixedOverrides[ds] = val;
+      }
+    });
+  }
   ui.touchMode = (personal.workMode === "flexible");
 }
 
@@ -222,7 +237,7 @@ function propagatePersonalToAllRooms() {
       if (!rd.memberShifts) rd.memberShifts = {};
       if (!rd.memberProfiles) rd.memberProfiles = {};
       if (Array.isArray(rd.members) && rd.members.includes(personal.name)) {
-        rd.memberShifts[personal.name] = { ...personal.manualShifts };
+        rd.memberShifts[personal.name] = getEffectiveShiftsMap();
         rd.memberProfiles[personal.name] = {
           workMode: personal.workMode,
           fixedType: personal.fixedType,
@@ -373,10 +388,32 @@ function calcFixedShift(fixedType, team, dateStr) {
   return ["당", "비", "비"][idx];
 }
 
+function getEffectiveShiftsMap() {
+  if (personal.workMode === "flexible") {
+    return { ...(personal.flexibleShifts || {}) };
+  }
+  const out = {};
+  const baseDate = new Date(ui.year, ui.month - 4, 1);
+  for (let i = 0; i < 550; i++) {
+    const dt = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + i);
+    const ds = fmtDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    out[ds] = (personal.fixedOverrides && personal.fixedOverrides[ds])
+      || calcFixedShift(personal.fixedType, personal.team, ds);
+  }
+  if (personal.fixedOverrides) {
+    Object.entries(personal.fixedOverrides).forEach(([ds, val]) => {
+      if (val) out[ds] = val;
+    });
+  }
+  return out;
+}
+
 function getMyShiftForDate(dateStr) {
-  const manual = personal.manualShifts[dateStr];
-  if (manual) return manual;
-  if (personal.workMode === "flexible") return "";
+  if (personal.workMode === "flexible") {
+    return (personal.flexibleShifts && personal.flexibleShifts[dateStr]) || "";
+  }
+  const ov = personal.fixedOverrides && personal.fixedOverrides[dateStr];
+  if (ov) return ov;
   return calcFixedShift(personal.fixedType, personal.team, dateStr);
 }
 
@@ -386,21 +423,28 @@ function toggleLongPressVacation(dateStr) {
   const current = getMyShiftForDate(dateStr);
   if (current === "휴가") {
     const prev = personal.prevShifts[dateStr] || "";
-    if (prev) personal.manualShifts[dateStr] = prev;
-    else delete personal.manualShifts[dateStr];
+    if (prev) personal.fixedOverrides[dateStr] = prev;
+    else delete personal.fixedOverrides[dateStr];
     delete personal.prevShifts[dateStr];
     dirty.personalShifts[dateStr] = prev;
   } else {
-    personal.prevShifts[dateStr] = personal.manualShifts[dateStr] || "";
-    personal.manualShifts[dateStr] = "휴가";
+    personal.prevShifts[dateStr] = personal.fixedOverrides[dateStr] || "";
+    personal.fixedOverrides[dateStr] = "휴가";
     dirty.personalShifts[dateStr] = "휴가";
   }
+  personal.manualShifts = getEffectiveShiftsMap();
   savePersonalLocal();
   renderAll();
 }
 
 function getRoomMemberShift(member, dateStr, idx) {
-  // 공유 방에서는 저장된(동기화된) 해당 방의 memberShifts 또는 멤버 프로필 기반 고정근무 표시
+  if (member === personal.name) {
+    // 내 칸은 방에 동기화된 스냅샷이 있으면 우선 표시하되, 고정근무 프로필이면 자동 계산값 반영
+    if (roomData.memberShifts && roomData.memberShifts[member] && Object.prototype.hasOwnProperty.call(roomData.memberShifts[member], dateStr)) {
+      return roomData.memberShifts[member][dateStr] || "";
+    }
+    return getMyShiftForDate(dateStr);
+  }
   const savedInRoom = (roomData.memberShifts[member] && roomData.memberShifts[member][dateStr]) || "";
   if (savedInRoom) return savedInRoom;
   if (idx === 0 && roomData.roomId === DEFAULT_COUPLE_ROOM && member === "정현") {
@@ -409,9 +453,6 @@ function getRoomMemberShift(member, dateStr, idx) {
   const prof = roomData.memberProfiles && roomData.memberProfiles[member];
   if (prof && prof.workMode === "fixed") {
     return calcFixedShift(prof.fixedType || "dangbibi", prof.team || "team3", dateStr);
-  }
-  if (member === personal.name && personal.workMode === "fixed") {
-    return calcFixedShift(personal.fixedType, personal.team, dateStr);
   }
   return "";
 }
@@ -454,6 +495,7 @@ function getWorkModeLabel() {
 
 async function syncSaveAll() {
   ui.touchMode = false;
+  personal.manualShifts = getEffectiveShiftsMap();
   savePersonalLocal();
   propagatePersonalToAllRooms();
   if (ui.activeRoomId) saveRoomLocal();
@@ -478,7 +520,7 @@ async function syncSaveAll() {
       body: JSON.stringify({
         action: "batchSave",
         roomId: personalRoomId,
-        memberShifts: { [personal.name]: { ...personal.manualShifts } },
+        memberShifts: { [personal.name]: getEffectiveShiftsMap() },
         addedEvents: Object.values(dirty.personalEventsAdded),
         deletedEventIds: Object.keys(dirty.personalEventsDeleted),
         config: {
@@ -500,7 +542,7 @@ async function syncSaveAll() {
         body: JSON.stringify({
           action: "batchSave",
           roomId: r.id,
-          memberShifts: { [personal.name]: { ...personal.manualShifts } },
+          memberShifts: { [personal.name]: getEffectiveShiftsMap() },
           addedEvents: [
             ...(isCurrentActive ? Object.values(dirty.roomEventsAdded) : []),
             ...(personal.sharePersonalMemo === "1" ? Object.values(dirty.personalEventsAdded) : [])
@@ -548,7 +590,17 @@ async function pullCurrentView() {
         saveRoomLocal();
       } else {
         if (json.data.memberShifts && json.data.memberShifts[personal.name]) {
-          personal.manualShifts = { ...personal.manualShifts, ...json.data.memberShifts[personal.name] };
+          const incoming = json.data.memberShifts[personal.name];
+          if (personal.workMode === "flexible") {
+            personal.flexibleShifts = { ...personal.flexibleShifts, ...incoming };
+          } else {
+            Object.entries(incoming).forEach(([ds, val]) => {
+              if (val && !FLEX_CYCLE.includes(val) && val !== calcFixedShift(personal.fixedType, personal.team, ds)) {
+                personal.fixedOverrides[ds] = val;
+              }
+            });
+          }
+          personal.manualShifts = getEffectiveShiftsMap();
         }
         if (json.data.events) personal.events = json.data.events;
         savePersonalLocal();
@@ -754,12 +806,13 @@ function renderCalendar() {
       }
       ui.selectedDate = ds;
       if (!inRoom && isFlexible && ui.touchMode) {
-        const cur = personal.manualShifts[ds] || "";
+        const cur = (personal.flexibleShifts && personal.flexibleShifts[ds]) || "";
         const pool = [...FLEX_CYCLE, ""];
         const next = pool[(pool.indexOf(cur) + 1) % pool.length];
-        if (next) personal.manualShifts[ds] = next;
-        else delete personal.manualShifts[ds];
+        if (next) personal.flexibleShifts[ds] = next;
+        else delete personal.flexibleShifts[ds];
         delete personal.prevShifts[ds];
+        personal.manualShifts = getEffectiveShiftsMap();
         dirty.personalShifts[ds] = next;
         savePersonalLocal();
         updateSaveBtn();
@@ -808,10 +861,12 @@ function renderDetailCard() {
   const editor = document.getElementById("shift-editor");
   editor.classList.toggle("hidden", !ui.editorOpen || inRoom);
   if (ui.editorOpen && !inRoom) {
-    const opts = personal.workMode === "fixed"
+    const isFixed = personal.workMode === "fixed";
+    const opts = isFixed
       ? ["", "휴가", "당", "비", "9-6"]
       : ["", "D", "E", "N", "off"];
-    const cur = personal.manualShifts[ds] || "";
+    const store = isFixed ? personal.fixedOverrides : personal.flexibleShifts;
+    const cur = (store && store[ds]) || "";
     const chips = opts.map((opt) =>
       `<button type="button" class="opt-btn ${cur === opt ? "active" : ""}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
     ).join("");
@@ -820,9 +875,10 @@ function renderDetailCard() {
     editor.querySelectorAll(".opt-btn").forEach((btn) => {
       btn.onclick = () => {
         const val = btn.dataset.v;
-        if (val) personal.manualShifts[ds] = val;
-        else delete personal.manualShifts[ds];
+        if (val) store[ds] = val;
+        else delete store[ds];
         delete personal.prevShifts[ds];
+        personal.manualShifts = getEffectiveShiftsMap();
         dirty.personalShifts[ds] = val;
         savePersonalLocal();
         renderAll();
@@ -1101,7 +1157,7 @@ document.getElementById("back-rooms-btn").onclick = () => {
 document.getElementById("join-room-btn").onclick = () => {
   if (!ui.activeRoomId || !personal.name) return;
   if (!roomData.members.includes(personal.name)) roomData.members.push(personal.name);
-  roomData.memberShifts[personal.name] = { ...personal.manualShifts };
+  roomData.memberShifts[personal.name] = getEffectiveShiftsMap();
   roomData.memberProfiles[personal.name] = {
     workMode: personal.workMode,
     fixedType: personal.fixedType,
@@ -1132,7 +1188,7 @@ document.getElementById("create-room-btn").onclick = () => {
     roomColor: ui.newRoomColor || "pink",
     members,
     memberShifts: {
-      [personal.name]: { ...personal.manualShifts }
+      [personal.name]: getEffectiveShiftsMap()
     },
     memberProfiles: {
       [personal.name]: {
@@ -1225,9 +1281,17 @@ document.getElementById("leave-room-btn").onclick = async () => {
 
 /* Settings Controls (Tab 3) */
 document.querySelectorAll("#work-mode-tabs .seg-btn").forEach((btn) => {
-  btn.onclick = () => {
-    personal.workMode = btn.dataset.wmode;
+  btn.onclick = async () => {
+    const nextMode = btn.dataset.wmode;
+    if (personal.workMode === nextMode) return;
+    personal.workMode = nextMode;
+    personal.manualShifts = getEffectiveShiftsMap();
+    dirty.personalConfig = true;
+    savePersonalLocal();
     renderSettingsTab();
+    await syncSaveAll();
+    ui.touchMode = (personal.workMode === "flexible");
+    renderAll();
   };
 });
 
@@ -1245,11 +1309,13 @@ document.querySelectorAll("[data-team]").forEach((btn) => {
   };
 });
 
-document.getElementById("save-profile-btn").onclick = () => {
+document.getElementById("save-profile-btn").onclick = async () => {
   personal.name = document.getElementById("inp-my-name").value.trim() || "박재진";
-  ui.touchMode = (personal.workMode === "flexible");
+  personal.manualShifts = getEffectiveShiftsMap();
   dirty.personalConfig = true;
   savePersonalLocal();
+  await syncSaveAll();
+  ui.touchMode = (personal.workMode === "flexible");
   ui.activeRoomId = null;
   ui.mainTab = "my";
   renderAll();
