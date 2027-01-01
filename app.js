@@ -1,6 +1,6 @@
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-const MY_DATA_KEY = "myschedule_personal_v8";
-const ROOMS_INDEX_KEY = "myschedule_rooms_index_v8";
+const MY_DATA_KEY = "myschedule_personal_v9";
+const ROOMS_INDEX_KEY = "myschedule_rooms_index_v9";
 const DEFAULT_COUPLE_ROOM = "couple-main";
 
 const KR_HOLIDAYS = {
@@ -71,6 +71,8 @@ let personal = {
   sharePersonalMemo: "0",  // 기본값: 적용안함 ("0")
   offTheme: "pink",
   showMutual: "1",
+  inviteCode: "",
+  receivedInvites: [],
   customUrl: ""
 };
 
@@ -84,7 +86,9 @@ let ui = {
   editorOpen: false,
   newRoomColor: "pink",
   editingRoomId: null,
-  editingRoomColor: "pink"
+  editingRoomColor: "pink",
+  pendingJoinRoom: null,
+  onboardingMode: "fixed"
 };
 
 let roomData = {
@@ -109,7 +113,7 @@ let dirty = {
 };
 let isSaving = false;
 
-function storageKeyForRoom(roomId) { return `myschedule_shared_room_v8_${roomId}`; }
+function storageKeyForRoom(roomId) { return `myschedule_shared_room_v9_${roomId}`; }
 
 function loadRoomsIndex() {
   try {
@@ -551,16 +555,6 @@ function renderAll() {
   updateSaveBtn();
 }
 
-function applyCalendarSizing(inRoom, memberCount) {
-  const grid = document.getElementById("cal-grid");
-  if (!grid) return;
-  const count = inRoom ? memberCount : 1;
-  const heights = { 1: 86, 2: 86, 3: 108, 4: 130, 5: 152 };
-  const minH = (inRoom && count >= 6) ? 104 : (heights[count] || 86);
-  document.documentElement.style.setProperty("--cell-min-h", minH + "px");
-  grid.classList.toggle("dense-room", inRoom && count >= 4 && count <= 5);
-}
-
 function renderCalendar() {
   const inRoom = Boolean(ui.activeRoomId);
   const members = inRoom ? roomData.members : [personal.name];
@@ -568,7 +562,6 @@ function renderCalendar() {
   const showMutual = personal.showMutual !== "0";
   const isFlexible = (personal.workMode === "flexible");
 
-  applyCalendarSizing(inRoom, members.length);
   document.getElementById("month-label").textContent = `${ui.year}년 ${ui.month}월`;
 
   const pillsEl = document.getElementById("people-pills");
@@ -582,7 +575,7 @@ function renderCalendar() {
 
   document.getElementById("legend-names").textContent = !inRoom
     ? (isFlexible ? "변동근무 · 터치 입력 후 상단 저장" : "길게 누르면 휴가 · 상단 저장 버튼으로 반영")
-    : (members.length <= 5 ? `${members.length}인 동일 서식 · 자동 높이` : `${members.length}명 전원 휴무 ★ 강조`);
+    : (isCouple ? `위 ${members[0]} · 아래 ${members[1]}` : `${members.length}명 전원 휴무 ★ 강조`);
 
   document.getElementById("mutual-toggle-wrap").classList.toggle("hidden", !inRoom);
   document.getElementById("mutual-switch").classList.toggle("on", showMutual);
@@ -651,13 +644,15 @@ function renderCalendar() {
       b.className = "badge " + badgeClass(st);
       b.textContent = st || "-";
       cell.appendChild(b);
-    } else if (members.length <= 5) {
-      statuses.forEach((st) => {
-        const b = document.createElement("div");
-        b.className = "badge " + badgeClass(st);
-        b.textContent = st || "-";
-        cell.appendChild(b);
-      });
+    } else if (isCouple) {
+      const b1 = document.createElement("div");
+      b1.className = "badge " + badgeClass(statuses[0]);
+      b1.textContent = statuses[0] || "-";
+      const b2 = document.createElement("div");
+      b2.className = "badge " + badgeClass(statuses[1]);
+      b2.textContent = statuses[1] || "-";
+      cell.appendChild(b1);
+      cell.appendChild(b2);
     } else if (offCount > 0) {
       const sumB = document.createElement("div");
       sumB.className = "badge " + (isMutual ? "b-all" : "b-part");
@@ -815,7 +810,110 @@ function renderDetailCard() {
   });
 }
 
+function ensureMyInviteCode() {
+  if (personal.inviteCode) return personal.inviteCode;
+  const clean = (personal.name || "USER").replace(/[^가-힣a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase() || "USER";
+  const num = Math.floor(100 + Math.random() * 900);
+  personal.inviteCode = `${clean}-${num}`;
+  savePersonalLocal();
+  return personal.inviteCode;
+}
+
+function openJoinOnboarding(roomInfo) {
+  ui.pendingJoinRoom = roomInfo;
+  ui.onboardingMode = personal.workMode || "fixed";
+  document.getElementById("onboarding-title").textContent = `'${roomInfo.roomTitle || roomInfo.roomId}' 방 합류`;
+  document.getElementById("onboarding-nickname").value = personal.name || "";
+  document.querySelectorAll("[data-omode]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.omode === ui.onboardingMode);
+  });
+  document.getElementById("join-onboarding-modal").classList.remove("hidden");
+}
+
+function closeJoinOnboarding() {
+  document.getElementById("join-onboarding-modal").classList.add("hidden");
+  ui.pendingJoinRoom = null;
+}
+
+async function fetchReceivedInvites() {
+  const base = getBaseScriptUrl();
+  const myCode = ensureMyInviteCode();
+  if (!base) {
+    renderInvitesBox();
+    return;
+  }
+  try {
+    const sep = base.includes("?") ? "&" : "?";
+    const res = await fetch(`${base}${sep}action=invites&code=${encodeURIComponent(myCode)}`);
+    const json = await res.json();
+    if (json && json.ok && Array.isArray(json.invites)) {
+      personal.receivedInvites = json.invites;
+      savePersonalLocal();
+    }
+  } catch (e) {}
+  renderInvitesBox();
+}
+
+function renderInvitesBox() {
+  const list = personal.receivedInvites || [];
+  const titleEl = document.getElementById("received-invites-title");
+  const boxEl = document.getElementById("received-invites-list");
+  if (!titleEl || !boxEl) return;
+  titleEl.textContent = `받은 초대 (${list.length})`;
+  if (!list.length) {
+    boxEl.innerHTML = `<div class="hint" style="margin:0;">대기 중인 초대가 없습니다.</div>`;
+    return;
+  }
+  boxEl.innerHTML = list.map((inv) => `
+    <div class="room-box-item rc-${escapeHtml(inv.roomColor || "pink")}" style="margin-bottom:8px;">
+      <div style="min-width:0;">
+        <div class="room-box-title">${escapeHtml(inv.roomTitle || inv.roomId)}</div>
+        <div class="room-box-sub">${escapeHtml(inv.fromName || "회원")}님의 초대 · 코드 ${escapeHtml(inv.roomId)}</div>
+      </div>
+      <div class="room-box-actions">
+        <button type="button" class="enter-pill" data-acc="${escapeHtml(inv.inviteId)}">수락</button>
+        <button type="button" class="share-mini-btn" data-dec="${escapeHtml(inv.inviteId)}">거절</button>
+      </div>
+    </div>
+  `).join("");
+
+  boxEl.querySelectorAll("[data-acc]").forEach((btn) => {
+    btn.onclick = () => {
+      const inv = list.find((x) => x.inviteId === btn.dataset.acc);
+      if (!inv) return;
+      openJoinOnboarding({
+        inviteId: inv.inviteId,
+        roomId: inv.roomId,
+        roomTitle: inv.roomTitle,
+        roomColor: inv.roomColor || "pink"
+      });
+    };
+  });
+
+  boxEl.querySelectorAll("[data-dec]").forEach((btn) => {
+    btn.onclick = async () => {
+      const id = btn.dataset.dec;
+      personal.receivedInvites = (personal.receivedInvites || []).filter((x) => x.inviteId !== id);
+      savePersonalLocal();
+      renderInvitesBox();
+      const base = getBaseScriptUrl();
+      if (base) {
+        try {
+          await fetch(base, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "respondInvite", inviteId: id, status: "declined" })
+          });
+        } catch (e) {}
+      }
+    };
+  });
+}
+
 function renderRoomsTab() {
+  const codeBadge = document.getElementById("my-invite-code-badge");
+  if (codeBadge) codeBadge.textContent = ensureMyInviteCode();
+  renderInvitesBox();
   const rooms = loadRoomsIndex();
   document.getElementById("rooms-list-title").textContent = `참여 중인 공유 방 (${rooms.length}개)`;
   const box = document.getElementById("rooms-box-list");
@@ -991,14 +1089,15 @@ document.querySelectorAll("[data-rcolor]").forEach((dot) => {
 
 document.getElementById("create-room-btn").onclick = () => {
   const title = (document.getElementById("new-room-title").value || "").trim() || "새 일정 방";
-  const members = (document.getElementById("new-room-members").value || `${personal.name}, 정현, 성준`)
+  const rawMembers = (document.getElementById("new-room-members").value || "")
     .split(",").map((s) => s.trim()).filter(Boolean);
+  const members = rawMembers.length ? Array.from(new Set([personal.name, ...rawMembers])) : [personal.name];
   const newId = genRoomCode();
   roomData = {
     roomId: newId,
     roomTitle: title,
     roomColor: ui.newRoomColor || "pink",
-    members: members.length >= 2 ? members : [personal.name, "정현"],
+    members,
     memberShifts: {
       [personal.name]: { ...personal.manualShifts }
     },
@@ -1196,18 +1295,158 @@ document.getElementById("stat-modal").onclick = (e) => {
   if (e.target.id === "stat-modal") closeStatModal();
 };
 
+
+document.getElementById("copy-my-code-btn").onclick = async () => {
+  const code = ensureMyInviteCode();
+  try {
+    await navigator.clipboard.writeText(code);
+    alert("내 초대 코드를 복사했습니다: " + code);
+  } catch (e) {
+    prompt("내 초대 코드", code);
+  }
+};
+
+document.getElementById("check-invites-btn").onclick = () => fetchReceivedInvites();
+
+document.getElementById("send-invite-btn").onclick = async () => {
+  const targetCode = (document.getElementById("invite-target-code").value || "").trim().toUpperCase();
+  if (!targetCode) { alert("상대 초대 코드를 입력해 주세요."); return; }
+  const rooms = loadRoomsIndex();
+  const activeEntry = rooms.find((r) => r.id === (ui.activeRoomId || "")) || rooms[0];
+  if (!activeEntry) { alert("먼저 공유 방을 만들어 주세요."); return; }
+
+  const invite = {
+    inviteId: "inv_" + Date.now(),
+    roomId: activeEntry.id,
+    roomTitle: activeEntry.title,
+    roomColor: activeEntry.color || "pink",
+    fromName: personal.name,
+    fromCode: ensureMyInviteCode(),
+    toCode: targetCode
+  };
+
+  const base = getBaseScriptUrl();
+  if (!base) {
+    alert("구글 시트 동기화 주소가 없어 앱 내 서버 전송이 불가합니다. 방 코드(" + activeEntry.id + ")를 직접 전달해 주세요.");
+    return;
+  }
+  try {
+    const res = await fetch(base, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "sendInvite", invite })
+    });
+    const json = await res.json();
+    if (json && json.ok) {
+      document.getElementById("invite-target-code").value = "";
+      alert(`'${targetCode}'님에게 '${activeEntry.title}' 방 초대를 보냈습니다.`);
+    } else {
+      alert("초대 전송에 실패했습니다.");
+    }
+  } catch (e) {
+    alert("네트워크 오류로 초대를 보내지 못했습니다.");
+  }
+};
+
+document.getElementById("join-by-code-btn").onclick = async () => {
+  const code = (document.getElementById("join-room-code-input").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!code) { alert("방 코드를 입력해 주세요."); return; }
+  let fetchedTitle = `방 ${code}`;
+  let fetchedColor = "pink";
+  const base = getBaseScriptUrl();
+  if (base) {
+    try {
+      const sep = base.includes("?") ? "&" : "?";
+      const res = await fetch(`${base}${sep}room=${encodeURIComponent(code)}`);
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        fetchedTitle = json.data.roomTitle || fetchedTitle;
+        fetchedColor = json.data.roomColor || fetchedColor;
+      }
+    } catch (e) {}
+  }
+  openJoinOnboarding({ roomId: code, roomTitle: fetchedTitle, roomColor: fetchedColor });
+};
+
+document.getElementById("close-onboarding-modal").onclick = closeJoinOnboarding;
+document.querySelectorAll("[data-omode]").forEach((btn) => {
+  btn.onclick = () => {
+    ui.onboardingMode = btn.dataset.omode;
+    document.querySelectorAll("[data-omode]").forEach((b) => b.classList.toggle("active", b === btn));
+  };
+});
+
+document.getElementById("confirm-onboarding-btn").onclick = async () => {
+  const pending = ui.pendingJoinRoom;
+  if (!pending) return;
+  const nick = (document.getElementById("onboarding-nickname").value || "").trim();
+  if (!nick) { alert("이 방에서 사용할 닉네임을 입력해 주세요."); return; }
+
+  personal.name = nick;
+  personal.workMode = ui.onboardingMode;
+  savePersonalLocal();
+
+  loadRoomLocal(pending.roomId);
+  roomData.roomTitle = pending.roomTitle || roomData.roomTitle;
+  roomData.roomColor = pending.roomColor || roomData.roomColor || "pink";
+  if (!roomData.members.includes(nick)) roomData.members.push(nick);
+  roomData.memberProfiles[nick] = {
+    workMode: personal.workMode,
+    fixedType: personal.fixedType,
+    team: personal.team
+  };
+  roomData.memberShifts[nick] = { ...personal.manualShifts };
+  ui.activeRoomId = pending.roomId;
+  ui.touchMode = false;
+  saveRoomLocal();
+
+  if (pending.inviteId) {
+    personal.receivedInvites = (personal.receivedInvites || []).filter((x) => x.inviteId !== pending.inviteId);
+    savePersonalLocal();
+  }
+
+  const base = getBaseScriptUrl();
+  if (base) {
+    try {
+      await fetch(base, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: pending.inviteId ? "respondInvite" : "joinRoom",
+          inviteId: pending.inviteId,
+          status: "accepted",
+          roomId: pending.roomId,
+          roomTitle: roomData.roomTitle,
+          roomColor: roomData.roomColor,
+          memberName: nick,
+          memberProfile: roomData.memberProfiles[nick]
+        })
+      });
+    } catch (e) {}
+  }
+
+  closeJoinOnboarding();
+  renderAll();
+  pullCurrentView();
+};
+
 /* Init */
 setupAppIcon();
 loadPersonalLocal();
 applyTheme();
 
+ensureMyInviteCode();
 const urlRoom = getInitialRoomFromUrl();
 if (urlRoom) {
   loadRoomLocal(urlRoom);
   ui.activeRoomId = urlRoom;
   ui.mainTab = "rooms";
   ui.touchMode = false;
+  if (!roomData.members.includes(personal.name)) {
+    openJoinOnboarding({ roomId: urlRoom, roomTitle: roomData.roomTitle, roomColor: roomData.roomColor || 'pink' });
+  }
 }
 
 renderAll();
+fetchReceivedInvites();
 pullCurrentView();
