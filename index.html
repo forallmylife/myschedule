@@ -50,7 +50,7 @@
       z-index: 20;
       gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .app-icon {
       width: 32px;
       height: 32px;
@@ -63,26 +63,25 @@
     }
     .brand-col { display: flex; flex-direction: column; min-width: 0; }
     .brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; }
-    .room-chip {
-      border: 1px solid var(--border);
-      background: #F8FAFC;
-      color: #334155;
+    .sub-pill {
+      display: inline-block;
+      margin-top: 3px;
       font-size: 11px;
       font-weight: 700;
+      color: #475569;
+      background: #F1F5F9;
       padding: 2px 8px;
       border-radius: 999px;
-      cursor: pointer;
       width: fit-content;
-      max-width: 170px;
+      max-width: 185px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 3px;
     }
     .sync-box { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .save-btn {
       height: 30px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: #F1F5F9;
@@ -112,28 +111,43 @@
     }
     .icon-btn:active { background: #F1F5F9; }
 
-    /* Join Banner */
-    .join-banner {
-      margin: 8px 14px 0;
-      padding: 9px 12px;
-      border-radius: 11px;
-      background: #FFF1F2;
-      border: 1px solid #FECDD3;
+    /* Shared Room Sub-header Banner */
+    .room-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 8px 14px;
+      background: #FDF2F8;
+      border-bottom: 1px solid #FCE7F3;
       gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #9F1239;
     }
-    .join-btn {
+    .back-rooms-btn {
+      border: 1px solid #FBCFE8;
+      background: #FFFFFF;
+      color: #BE185D;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .room-banner-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #831843;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .join-mini-btn {
       border: none;
       background: #E11D48;
       color: #FFFFFF;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
@@ -269,7 +283,7 @@
     .badge {
       width: 100%;
       max-width: 46px;
-      height: 19px;
+      height: 20px;
       border-radius: 999px;
       font-size: 10.5px;
       font-weight: 800;
@@ -339,13 +353,8 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .member-row.locked { opacity: 0.82; }
-    .status-pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
+    .member-row.locked { opacity: 0.85; }
+    .status-pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
     .shift-editor {
       background: #F1F5F9;
       border-radius: 10px;
@@ -389,24 +398,73 @@
     .event-form input[type="time"] { width: 96px; font-size: 12px; }
     .add-btn { border: none; border-radius: 8px; background: #0F172A; color: #FFFFFF; font-size: 12.5px; font-weight: 700; padding: 0 12px; cursor: pointer; white-space: nowrap; }
 
-    /* Pages */
+    /* Pages & Boxes */
     .page-pad { padding: 14px 16px; }
     .section-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #FFFFFF; }
-    .section-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
-    .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .seg-row.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .section-title { font-size: 14.5px; font-weight: 800; margin-bottom: 8px; }
+    .hint { font-size: 11.5px; color: #64748B; margin: 0 0 10px; line-height: 1.45; }
+
+    /* Room Box List (Tab 2) */
+    .room-box-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .room-box-item:last-child { margin-bottom: 0; }
+    .room-box-title { font-size: 14.5px; font-weight: 800; color: #0F172A; margin-bottom: 3px; }
+    .room-box-sub { font-size: 12px; color: #64748B; }
+    .room-box-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .enter-pill {
+      border: none;
+      background: var(--off-bg);
+      color: var(--off-text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .share-mini-btn {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Work Mode Selector (Tab 3) */
+    .seg-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .seg-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .seg-btn {
-      padding: 9px 6px;
+      padding: 10px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #F8FAFC;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #334155;
       cursor: pointer;
       text-align: center;
     }
     .seg-btn.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+    .sub-panel {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
     .field-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
     .field-row input {
       flex: 1;
@@ -417,7 +475,6 @@
       font-size: 13px;
       background: #FFFFFF;
     }
-    .hint { font-size: 11.5px; color: #64748B; margin: 0 0 8px; line-height: 1.45; }
     .primary-btn {
       width: 100%;
       padding: 10px;
@@ -429,19 +486,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .secondary-btn {
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #F8FAFC;
-      color: #334155;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .mini-off { background: var(--off-bg); color: var(--off-text); font-weight: 700; padding: 3px 8px; border-radius: 999px; font-size: 11px; white-space: nowrap; }
-    .off-list-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 6px; border-bottom: 1px solid #F1F5F9; font-size: 13.5px; gap: 8px; }
-    .off-list-item:last-child { border-bottom: none; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: #334155; gap: 8px; }
 
     /* Bottom Nav */
@@ -483,17 +527,6 @@
       border-radius: 16px;
       padding: 18px;
     }
-    .room-card {
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .room-card.active { border-color: #0F172A; background: #F8FAFC; }
     .lock-screen {
       position: fixed;
       inset: 0;
@@ -541,7 +574,7 @@
       </div>
       <div class="brand-col">
         <span class="brand-title">나의 일정</span>
-        <button id="room-switcher-btn" class="room-chip" title="방 전환 및 새 방 만들기">정현·박재진 (2명) ▾</button>
+        <span id="header-sub-pill" class="sub-pill">내 근무표 · 당비비 (기본)</span>
       </div>
     </div>
     <div class="sync-box">
@@ -550,13 +583,15 @@
     </div>
   </div>
 
-  <!-- Join Room Banner -->
-  <div id="join-banner" class="join-banner hidden">
-    <span id="join-banner-text">내 프로필로 이 방에 합류할까요?</span>
-    <button id="join-room-btn" class="join-btn">내 프로필 합류</button>
+  <!-- Shared Room Header Bar (visible when inside a shared room from Tab 2) -->
+  <div id="room-banner" class="room-banner hidden">
+    <button id="back-rooms-btn" class="back-rooms-btn">‹ 방 목록</button>
+    <div id="room-banner-title" class="room-banner-title">정현·박재진 (2명)</div>
+    <button id="join-room-btn" class="join-mini-btn hidden">내 근무 합류</button>
+    <button id="copy-room-link-btn" class="share-mini-btn" style="background:#FFF;">링크 복사</button>
   </div>
 
-  <!-- TAB 1: Calendar -->
+  <!-- TAB 1: Calendar (My Schedule OR Active Shared Room) -->
   <div id="view-calendar">
     <div class="month-bar">
       <div class="month-nav">
@@ -569,7 +604,7 @@
     </div>
 
     <div class="control-row">
-      <span class="legend-names" id="legend-names">위 정현 · 아래 박재진</span>
+      <span class="legend-names" id="legend-names">설정된 근무패턴 자동 표시</span>
       <div class="toggles-inline">
         <div class="toggle-wrap" id="mutual-toggle-wrap">
           <span>겹침</span>
@@ -606,74 +641,87 @@
     </div>
   </div>
 
-  <!-- TAB 2: Mutual Days Off -->
-  <div id="view-mutual" class="page-pad hidden">
+  <!-- TAB 2: Shared Rooms List (Box Style) -->
+  <div id="view-rooms" class="page-pad hidden">
     <div class="section-card">
-      <div class="section-title" id="mutual-page-title">같이 쉬는 날</div>
-      <div id="mutual-full-list"></div>
+      <div class="section-title" id="rooms-list-title">공유 방 목록</div>
+      <p class="hint">방을 선택해 들어가면 달력 화면으로 열리며, 참여자 전원의 근무와 같이 쉬는 날을 한눈에 볼 수 있습니다.</p>
+      <div id="rooms-box-list"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">새 공유 방 만들기</div>
+      <p class="hint">원하는 조합(A+B, A+C, A+B+C+D)의 방을 만들고 초대 링크를 공유하세요.</p>
+      <div class="field-row">
+        <input type="text" id="new-room-title" placeholder="방 이름 (예: 재진·정현·성준)" />
+      </div>
+      <div class="field-row">
+        <input type="text" id="new-room-members" placeholder="참여자 (예: 박재진, 정현, 성준)" />
+      </div>
+      <button class="primary-btn" id="create-room-btn">새 방 만들고 입장하기</button>
     </div>
   </div>
 
   <!-- TAB 3: Settings -->
   <div id="view-settings" class="page-pad hidden">
     <div class="section-card">
-      <div class="section-title">내 프로필 & 근무 패턴 (모든 방 공통 연동)</div>
-      <p class="hint">내 이름과 교대근무 주기를 한 번만 저장하면, 새 방을 만들거나 초대 링크로 합류할 때 내 근무가 자동으로 채워집니다.</p>
+      <div class="section-title">내 프로필 & 근무표 설정</div>
+      <p class="hint">첫 번째 탭(내 근무표)과 모든 공유 방에 자동으로 연동되는 내 근무 방식을 설정합니다.</p>
       <div class="field-row">
         <input type="text" id="inp-my-name" placeholder="내 이름 (예: 박재진)" />
       </div>
-      <div class="seg-row" id="pattern-presets" style="margin-bottom:8px;">
-        <button class="seg-btn" data-preset="당,비,비">당·비·비</button>
-        <button class="seg-btn" data-preset="주,주,야,야,비,비">주주야야비비</button>
-        <button class="seg-btn" data-preset="D,D,E,E,N,N,off,off">3교대 8일</button>
-      </div>
-      <div class="seg-row cols-2" id="pattern-presets-2" style="margin-bottom:10px;">
-        <button class="seg-btn" data-preset="가능,불가,미정">조율 투표</button>
-        <button class="seg-btn" data-preset="">수동 입력만</button>
-      </div>
-      <div class="field-row">
-        <input type="text" id="inp-pattern-seq" placeholder="패턴 (예: 당,비,비 또는 주,야,비,휴)" />
-        <input type="date" id="inp-pattern-anchor" />
-      </div>
-      <div class="field-row">
-        <input type="text" id="inp-off-keywords" placeholder="휴무 키워드 (예: 비,휴,off,연차,가능)" />
-      </div>
-      <button class="primary-btn" id="save-profile-btn">내 프로필 및 패턴 저장</button>
-    </div>
 
-    <div class="section-card">
-      <div class="section-title">방 & 초대 링크</div>
-      <p class="hint">A+B, A+C, A+B+C+D 조합별 방을 만들고 초대 링크를 공유합니다. 상대방이 링크를 열어 합류하면 각자의 근무 패턴이 합쳐집니다.</p>
-      <div class="field-row">
-        <button class="secondary-btn" id="copy-invite-btn" style="flex:1;">초대 링크 복사</button>
-        <button class="secondary-btn" id="open-room-modal-btn" style="flex:1;">방 목록 / 새 방 만들기</button>
+      <!-- Fixed vs Flexible Toggle -->
+      <div class="seg-row" id="work-mode-tabs">
+        <button class="seg-btn active" data-wmode="fixed">고정근무</button>
+        <button class="seg-btn" data-wmode="flexible">유연근무 (수동 터치)</button>
       </div>
-    </div>
 
-    <div class="section-card">
-      <div class="section-title">방 참여자 & 잠금 설정</div>
-      <p class="hint">3명 이상 방에서는 본인 칸만 수정하도록 다른 참여자 칸을 잠글 수 있습니다.</p>
-      <div class="field-row">
-        <input type="text" id="inp-members" placeholder="참여자 (예: 정현, 박재진 또는 박재진, 정현, 성준)" />
+      <!-- Fixed Work Sub-Panel -->
+      <div id="fixed-panel" class="sub-panel">
+        <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:7px;">고정근무 유형 선택</div>
+        <div class="seg-row" style="margin-bottom:8px;">
+          <button class="seg-btn active" data-ftype="dangbibi">당비비 (1~3팀)</button>
+          <button class="seg-btn" data-ftype="9to6">9-6 근무 (주말휴무)</button>
+        </div>
+
+        <!-- Team selector for 당비비 -->
+        <div id="dangbibi-teams">
+          <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;">소속 팀 선택</div>
+          <div class="seg-row cols-3">
+            <button class="seg-btn" data-team="team1">1팀</button>
+            <button class="seg-btn" data-team="team2">2팀</button>
+            <button class="seg-btn" data-team="team3">3팀 (기본)</button>
+          </div>
+        </div>
+
+        <div id="9to6-desc" class="hint hidden" style="margin:6px 0 0;">
+          평일(월~금)은 <strong>9-6</strong> 근무, 토·일요일 및 공휴일은 자동으로 <strong>휴무</strong>로 표시됩니다.
+        </div>
       </div>
-      <div class="setting-row" style="margin-bottom:10px;">
-        <span>다인원 방에서 다른 사람 근무 칸 잠금</span>
-        <div class="switch on" id="setting-lock-others" style="cursor:pointer;"></div>
+
+      <!-- Flexible Work Sub-Panel -->
+      <div id="flexible-panel" class="sub-panel hidden">
+        <div style="font-size:12.5px;font-weight:800;color:#0F172A;margin-bottom:4px;">유연근무 수동 터치 모드</div>
+        <p class="hint" style="margin:0;">
+          자동 주기 없이 <strong>첫 번째 탭(달력)에서 날짜를 터치할 때마다 D → E → N → off 순서로 직접 입력</strong>하여 저장합니다.
+        </p>
       </div>
-      <button class="primary-btn" id="save-members-btn">방 참여자 설정 적용</button>
+
+      <button class="primary-btn" id="save-profile-btn">근무 설정 저장 및 첫 번째 탭에 반영</button>
     </div>
 
     <div class="section-card">
       <div class="section-title">겹치는 날 반투명 표시</div>
       <div class="setting-row">
-        <span>전원 휴무(또는 둘 다 쉬는 날) 달력 배경 강조</span>
+        <span>공유 방에서 전원 쉬는 날 달력 배경 강조</span>
         <div class="switch on" id="setting-mutual-switch" style="cursor:pointer;"></div>
       </div>
     </div>
 
     <div class="section-card">
       <div class="section-title">쉬는 날 공통 색상</div>
-      <div class="seg-row" id="theme-buttons">
+      <div class="seg-row cols-3" id="theme-buttons">
         <button class="seg-btn" data-theme="pink">로즈 핑크</button>
         <button class="seg-btn" data-theme="mint">민트 그린</button>
         <button class="seg-btn" data-theme="sky">스카이 블루</button>
@@ -699,13 +747,13 @@
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="calendar">
+    <button class="nav-item active" data-tab="my">
       <span class="nav-icon">📅</span>
-      <span>달력</span>
+      <span>내 근무표</span>
     </button>
-    <button class="nav-item" data-tab="mutual">
+    <button class="nav-item" data-tab="rooms">
       <span class="nav-icon">🤍</span>
-      <span>같이 쉬는 날</span>
+      <span>공유 방</span>
     </button>
     <button class="nav-item" data-tab="settings">
       <span class="nav-icon">⚙️</span>
@@ -725,33 +773,11 @@
   </div>
 </div>
 
-<!-- Room Modal -->
-<div id="room-modal" class="overlay hidden">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="font-size:16px;">방 전환 및 새 방 만들기</strong>
-      <button class="icon-btn" id="close-room-modal">✕</button>
-    </div>
-    <div id="room-list-box" style="margin-bottom:14px;"></div>
-    <div style="border-top:1px solid var(--border);padding-top:12px;">
-      <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">새 일정 조율 방 생성</div>
-      <div class="field-row">
-        <input type="text" id="new-room-title" placeholder="방 이름 (예: 재진·정현·성준)" />
-      </div>
-      <div class="field-row">
-        <input type="text" id="new-room-members" placeholder="참여자 (예: 박재진, 정현, 성준)" />
-      </div>
-      <p class="hint">생성 후 초대 링크를 보내면 다른 참여자도 각자 근무 패턴을 합류시킬 수 있습니다.</p>
-      <button class="primary-btn" id="create-room-btn">방 코드 생성 후 이동</button>
-    </div>
-  </div>
-</div>
-
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwRzpz-wZthIFfK73HPBqzdeEgxRn9KZPlvN4rnzkzAS7lcbuFGoc5Vll9i99-R3TMl/exec";
-  const ROOMS_INDEX_KEY = "myschedule_rooms_index_v2";
-  const MY_PROFILE_KEY = "myschedule_user_profile_v1";
-  const DEFAULT_ROOM_ID = "couple-main";
+  const MY_DATA_KEY = "myschedule_personal_v3";
+  const ROOMS_INDEX_KEY = "myschedule_rooms_index_v3";
+  const DEFAULT_COUPLE_ROOM = "couple-main";
 
   const KR_HOLIDAYS = {
     "2026-01-01": "신정", "2026-02-16": "설연휴", "2026-02-17": "설날", "2026-02-18": "설연휴",
@@ -779,7 +805,8 @@
     sky:  { bg: "#E0F2FE", text: "#0369A1", mutual: "rgba(56, 189, 248, 0.18)" }
   };
 
-  const JH_CYCLE = ["D", "N", "E", "off"];
+  const FLEX_CYCLE = ["D", "E", "N", "off"];
+  const OFF_SET = new Set(["비", "휴", "off", "연차", "휴무", "가능"]);
   const WEEK_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
 
   function pad2(n) { return String(n).padStart(2, "0"); }
@@ -791,10 +818,9 @@
       str: fmtDate(now.getFullYear(), now.getMonth() + 1, now.getDate())
     };
   }
-  function getRoomIdFromUrl() {
+  function getInitialRoomFromUrl() {
     const params = new URLSearchParams(window.location.search);
-    const raw = (params.get("room") || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-    return raw || DEFAULT_ROOM_ID;
+    return (params.get("room") || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
   }
   function genRoomCode() {
     const chars = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -802,73 +828,73 @@
     for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
     return out;
   }
-  function buildRoomUrl(roomId) {
+  function buildRoomShareUrl(roomId) {
     const u = new URL(window.location.href);
     u.searchParams.set("room", roomId);
     return u.toString();
   }
 
   let todayCache = getTodayParts();
-  const currentRoomId = getRoomIdFromUrl();
 
-  let myProfile = {
+  // Personal Profile & Work Settings + Manual Shifts + Events
+  let personal = {
     name: "박재진",
-    patternSeq: "당,비,비",
-    patternAnchor: "2026-12-30",
-    offKeywords: "비,휴,off,연차,가능"
+    workMode: "fixed",      // "fixed" | "flexible"
+    fixedType: "dangbibi",  // "dangbibi" | "9to6"
+    team: "team3",          // "team1" | "team2" | "team3"
+    manualShifts: {},       // { "YYYY-MM-DD": "D" | "E" | "N" | "off" | "연차" ... }
+    events: [],
+    offTheme: "pink",
+    pin: "",
+    showMutual: "1",
+    customUrl: ""
   };
 
-  let state = {
-    roomId: currentRoomId,
+  // Current UI State
+  let ui = {
+    mainTab: "my",          // "my" | "rooms" | "settings"
+    activeRoomId: null,     // null = personal calendar, string = viewing inside a shared room
     year: todayCache.year,
     month: todayCache.month,
     selectedDate: todayCache.str,
     touchMode: true,
-    editorOpen: false,
-    tab: "calendar",
-    memberShifts: {},
-    events: [],
-    config: {
-      roomTitle: currentRoomId === DEFAULT_ROOM_ID ? "정현·박재진" : `방 ${currentRoomId}`,
-      members: currentRoomId === DEFAULT_ROOM_ID ? ["정현", "박재진"] : ["박재진", "정현", "성준"],
-      memberPatterns: {
-        "박재진": { seq: "당,비,비", anchor: "2026-12-30", offKeywords: "비,휴,off,연차,가능" }
-      },
-      offKeywords: "비,휴,off,연차,가능",
-      offTheme: "pink",
-      pin: "",
-      showMutual: "1",
-      lockOthers: "1"
-    },
-    customUrl: ""
+    editorOpen: false
   };
 
-  let dirty = { memberShifts: {}, addedEvents: {}, deletedEventIds: {}, config: {} };
+  // Active Room Data (loaded when ui.activeRoomId !== null)
+  let roomData = {
+    roomId: DEFAULT_COUPLE_ROOM,
+    roomTitle: "정현·박재진",
+    members: ["정현", "박재진"],
+    memberShifts: {},
+    memberProfiles: {},
+    events: []
+  };
+
+  let dirty = {
+    personalShifts: {},
+    personalEventsAdded: {},
+    personalEventsDeleted: {},
+    personalConfig: false,
+    roomShifts: {},
+    roomEventsAdded: {},
+    roomEventsDeleted: {},
+    roomConfig: false
+  };
   let isSaving = false;
 
-  function storageKeyForRoom(roomId) { return `myschedule_room_v2_${roomId}`; }
-
-  function loadMyProfile() {
-    try {
-      const raw = localStorage.getItem(MY_PROFILE_KEY);
-      if (raw) myProfile = { ...myProfile, ...JSON.parse(raw) };
-    } catch (e) {}
-  }
-
-  function saveMyProfile() {
-    localStorage.setItem(MY_PROFILE_KEY, JSON.stringify(myProfile));
-  }
+  function storageKeyForRoom(roomId) { return `myschedule_shared_room_v3_${roomId}`; }
 
   function loadRoomsIndex() {
     try {
       const raw = localStorage.getItem(ROOMS_INDEX_KEY);
       const list = raw ? JSON.parse(raw) : [];
-      if (!list.some((r) => r.id === DEFAULT_ROOM_ID)) {
-        list.unshift({ id: DEFAULT_ROOM_ID, title: "정현·박재진", members: ["정현", "박재진"] });
+      if (!list.some((r) => r.id === DEFAULT_COUPLE_ROOM)) {
+        list.unshift({ id: DEFAULT_COUPLE_ROOM, title: "정현·박재진", members: ["정현", "박재진"] });
       }
       return list;
     } catch (e) {
-      return [{ id: DEFAULT_ROOM_ID, title: "정현·박재진", members: ["정현", "박재진"] }];
+      return [{ id: DEFAULT_COUPLE_ROOM, title: "정현·박재진", members: ["정현", "박재진"] }];
     }
   }
 
@@ -878,15 +904,72 @@
     localStorage.setItem(ROOMS_INDEX_KEY, JSON.stringify(list.slice(0, 30)));
   }
 
+  function savePersonalLocal() {
+    localStorage.setItem(MY_DATA_KEY, JSON.stringify(personal));
+  }
+
+  function loadPersonalLocal() {
+    try {
+      const raw = localStorage.getItem(MY_DATA_KEY);
+      if (raw) personal = { ...personal, ...JSON.parse(raw) };
+    } catch (e) {}
+  }
+
+  function saveRoomLocal() {
+    if (!ui.activeRoomId) return;
+    localStorage.setItem(storageKeyForRoom(ui.activeRoomId), JSON.stringify(roomData));
+    upsertRoomIndex({
+      id: roomData.roomId,
+      title: roomData.roomTitle,
+      members: roomData.members
+    });
+  }
+
+  function loadRoomLocal(roomId) {
+    const idxEntry = loadRoomsIndex().find((r) => r.id === roomId);
+    roomData = {
+      roomId,
+      roomTitle: idxEntry ? idxEntry.title : `공유 방 (${roomId})`,
+      members: idxEntry ? [...idxEntry.members] : [personal.name, "정현"],
+      memberShifts: roomId === DEFAULT_COUPLE_ROOM ? { "정현": { ...DEFAULT_SHIFTS_JH } } : {},
+      memberProfiles: {},
+      events: []
+    };
+    try {
+      const raw = localStorage.getItem(storageKeyForRoom(roomId));
+      if (raw) {
+        const saved = JSON.parse(raw);
+        roomData = { ...roomData, ...saved };
+      }
+    } catch (e) {}
+    if (personal.name && roomData.members.includes(personal.name)) {
+      roomData.memberProfiles[personal.name] = {
+        workMode: personal.workMode,
+        fixedType: personal.fixedType,
+        team: personal.team
+      };
+    }
+  }
+
   function isDirty() {
     return (
-      Object.keys(dirty.memberShifts).length > 0 ||
-      Object.keys(dirty.addedEvents).length > 0 ||
-      Object.keys(dirty.deletedEventIds).length > 0 ||
-      Object.keys(dirty.config).length > 0
+      Object.keys(dirty.personalShifts).length > 0 ||
+      Object.keys(dirty.personalEventsAdded).length > 0 ||
+      Object.keys(dirty.personalEventsDeleted).length > 0 ||
+      dirty.personalConfig ||
+      Object.keys(dirty.roomShifts).length > 0 ||
+      Object.keys(dirty.roomEventsAdded).length > 0 ||
+      Object.keys(dirty.roomEventsDeleted).length > 0 ||
+      dirty.roomConfig
     );
   }
-  function clearDirty() { dirty = { memberShifts: {}, addedEvents: {}, deletedEventIds: {}, config: {} }; }
+
+  function clearDirty() {
+    dirty = {
+      personalShifts: {}, personalEventsAdded: {}, personalEventsDeleted: {}, personalConfig: false,
+      roomShifts: {}, roomEventsAdded: {}, roomEventsDeleted: {}, roomConfig: false
+    };
+  }
 
   function escapeHtml(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -917,55 +1000,8 @@
     } catch (e) {}
   }
 
-  function getActiveUrl() {
-    const base = (SCRIPT_URL || state.customUrl || "").trim();
-    if (!base) return "";
-    const sep = base.includes("?") ? "&" : "?";
-    return `${base}${sep}room=${encodeURIComponent(state.roomId)}`;
-  }
-
-  function saveLocal() {
-    localStorage.setItem(storageKeyForRoom(state.roomId), JSON.stringify({
-      memberShifts: state.memberShifts,
-      events: state.events,
-      config: state.config,
-      customUrl: state.customUrl,
-      dirty
-    }));
-    upsertRoomIndex({
-      id: state.roomId,
-      title: state.config.roomTitle || state.roomId,
-      members: state.config.members || []
-    });
-  }
-
-  function loadLocal() {
-    try {
-      const raw = localStorage.getItem(storageKeyForRoom(state.roomId));
-      if (raw) {
-        const saved = JSON.parse(raw);
-        if (saved.memberShifts) state.memberShifts = saved.memberShifts;
-        if (saved.events) state.events = saved.events;
-        if (saved.config) state.config = { ...state.config, ...saved.config };
-        if (saved.customUrl) state.customUrl = saved.customUrl;
-        if (saved.dirty) dirty = { ...dirty, ...saved.dirty };
-      } else if (state.roomId === DEFAULT_ROOM_ID) {
-        state.memberShifts = { "정현": { ...DEFAULT_SHIFTS_JH } };
-      }
-      if (!Array.isArray(state.config.members) || state.config.members.length === 0) {
-        state.config.members = ["정현", "박재진"];
-      }
-      if (!state.config.memberPatterns || typeof state.config.memberPatterns !== "object") {
-        state.config.memberPatterns = {};
-      }
-      if (myProfile.name && state.config.members.includes(myProfile.name)) {
-        state.config.memberPatterns[myProfile.name] = {
-          seq: myProfile.patternSeq,
-          anchor: myProfile.patternAnchor,
-          offKeywords: myProfile.offKeywords
-        };
-      }
-    } catch (e) {}
+  function getBaseScriptUrl() {
+    return (SCRIPT_URL || personal.customUrl || "").trim();
   }
 
   function setSaveBtn(mode, text) {
@@ -977,204 +1013,231 @@
   function updateSaveBtn() {
     if (isSaving) return;
     if (isDirty()) setSaveBtn("dirty", "저장");
-    else if (getActiveUrl()) setSaveBtn("ok", "저장됨 ✓");
+    else if (getBaseScriptUrl()) setSaveBtn("ok", "저장됨 ✓");
     else setSaveBtn("", "로컬");
   }
 
   function applyTheme() {
-    const t = THEMES[state.config.offTheme] || THEMES.pink;
+    const t = THEMES[personal.offTheme] || THEMES.pink;
     document.documentElement.style.setProperty("--off-bg", t.bg);
     document.documentElement.style.setProperty("--off-text", t.text);
     document.documentElement.style.setProperty("--mutual-bg", t.mutual);
   }
 
-  function getOffKeywordSet(member) {
-    const mp = state.config.memberPatterns && state.config.memberPatterns[member];
-    const raw = (mp && mp.offKeywords) || myProfile.offKeywords || state.config.offKeywords || "비,휴,off,연차,가능";
-    return new Set(raw.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean));
-  }
-
-  function isOffStatus(status, member) {
-    if (!status) return false;
-    return getOffKeywordSet(member).has(String(status).trim().toLowerCase());
-  }
-
-  function getMemberPattern(member) {
-    if (member === myProfile.name) {
-      return { seq: myProfile.patternSeq, anchor: myProfile.patternAnchor };
-    }
-    const mp = state.config.memberPatterns && state.config.memberPatterns[member];
-    if (mp) return { seq: mp.seq || "", anchor: mp.anchor || "2026-12-30" };
-    return { seq: "", anchor: "2026-12-30" };
-  }
-
-  function getAutoPatternShift(member, dateStr) {
-    const pat = getMemberPattern(member);
-    const seq = (pat.seq || "").split(",").map((s) => s.trim()).filter(Boolean);
-    if (!seq.length) return "";
-    const [ay, am, ad] = (pat.anchor || "2026-12-30").split("-").map(Number);
+  // Shift Calculation Engine
+  function calcFixedShift(fixedType, team, dateStr) {
     const [y, m, d] = dateStr.split("-").map(Number);
-    if (!ay || !am || !ad || !y || !m || !d) return "";
-    const diffDays = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ay, am - 1, ad)) / 86400000);
-    const idx = ((diffDays % seq.length) + seq.length) % seq.length;
-    return seq[idx];
+    if (fixedType === "9to6") {
+      const dow = new Date(y, m - 1, d).getDay();
+      if (dow === 0 || dow === 6 || KR_HOLIDAYS[dateStr]) return "휴무";
+      return "9-6";
+    }
+    // 당비비 (1팀, 2팀, 3팀)
+    const targetUtc = Date.UTC(y, m - 1, d);
+    let anchorUtc = Date.UTC(2026, 11, 30); // team3 default
+    if (team === "team1") anchorUtc = Date.UTC(2026, 11, 31);
+    if (team === "team2") anchorUtc = Date.UTC(2027, 0, 1);
+    const diffDays = Math.round((targetUtc - anchorUtc) / 86400000);
+    const idx = ((diffDays % 3) + 3) % 3;
+    return ["당", "비", "비"][idx];
   }
 
-  function getMemberShift(member, dateStr, idx) {
-    const manual = (state.memberShifts[member] && state.memberShifts[member][dateStr]) || "";
+  function getMyShiftForDate(dateStr) {
+    const manual = personal.manualShifts[dateStr];
     if (manual) return manual;
-    if (idx === 0 && state.roomId === DEFAULT_ROOM_ID && member === "정현") {
+    if (personal.workMode === "flexible") return "";
+    return calcFixedShift(personal.fixedType, personal.team, dateStr);
+  }
+
+  function getRoomMemberShift(member, dateStr, idx) {
+    if (member === personal.name) return getMyShiftForDate(dateStr);
+    const manual = (roomData.memberShifts[member] && roomData.memberShifts[member][dateStr]) || "";
+    if (manual) return manual;
+    if (idx === 0 && roomData.roomId === DEFAULT_COUPLE_ROOM && member === "정현") {
       return DEFAULT_SHIFTS_JH[dateStr] || "";
     }
-    return getAutoPatternShift(member, dateStr);
-  }
-
-  function getDaySummary(dateStr) {
-    const members = state.config.members;
-    const statuses = members.map((m, idx) => getMemberShift(m, dateStr, idx));
-    const offCount = statuses.filter((s, idx) => isOffStatus(s, members[idx])).length;
-    const isMutual = members.length >= 2 && offCount === members.length;
-    return { statuses, offCount, total: members.length, isMutual };
-  }
-
-  function isMutualHighlightOn() { return state.config.showMutual !== "0"; }
-  function isLockOthersOn() { return state.config.lockOthers !== "0"; }
-
-  function canEditMember(member) {
-    const members = state.config.members;
-    if (members.length <= 2) return true;
-    if (!isLockOthersOn()) return true;
-    return member === myProfile.name;
-  }
-
-  function setMemberShift(member, dateStr, val) {
-    if (!state.memberShifts[member]) state.memberShifts[member] = {};
-    if (val) state.memberShifts[member][dateStr] = val;
-    else delete state.memberShifts[member][dateStr];
-    if (!dirty.memberShifts[member]) dirty.memberShifts[member] = {};
-    dirty.memberShifts[member][dateStr] = val;
-  }
-
-  async function pullFromSheet(force = false) {
-    const url = getActiveUrl();
-    if (!url) { updateSaveBtn(); return; }
-    if (!force && isDirty()) { updateSaveBtn(); return; }
-    setSaveBtn("busy", "불러오는 중...");
-    try {
-      const res = await fetch(url);
-      const json = await res.json();
-      if (json && json.ok && json.data) {
-        const d = json.data;
-        if (d.memberShifts) state.memberShifts = d.memberShifts;
-        if (d.events) state.events = d.events;
-        if (d.config) state.config = { ...state.config, ...d.config };
-        clearDirty();
-        saveLocal();
-        applyTheme();
-        renderAll();
-        checkPinLock();
-        setSaveBtn("ok", "저장됨 ✓");
-      } else {
-        setSaveBtn("err", "연결 오류");
-      }
-    } catch (err) {
-      setSaveBtn("err", "오프라인");
+    const prof = roomData.memberProfiles && roomData.memberProfiles[member];
+    if (prof && prof.workMode === "fixed") {
+      return calcFixedShift(prof.fixedType || "dangbibi", prof.team || "team3", dateStr);
     }
+    return "";
   }
 
-  async function batchSaveToSheet() {
-    const url = getActiveUrl();
-    saveLocal();
-    if (!url) { clearDirty(); setSaveBtn("ok", "저장됨 ✓"); return; }
-    if (!isDirty()) { await pullFromSheet(true); return; }
+  function isOffStatus(st) {
+    if (!st) return false;
+    return OFF_SET.has(String(st).trim().toLowerCase());
+  }
+
+  function badgeClass(st) {
+    if (!st) return "b-empty";
+    if (st === "D") return "b-D";
+    if (st === "E") return "b-E";
+    if (st === "N") return "b-N";
+    if (isOffStatus(st)) return "b-off";
+    return "b-work";
+  }
+
+  function getWorkModeLabel() {
+    if (personal.workMode === "flexible") return "유연근무 (수동 터치)";
+    if (personal.fixedType === "9to6") return "고정근무 · 9-6";
+    const tName = personal.team === "team1" ? "1팀" : personal.team === "team2" ? "2팀" : "3팀";
+    return `고정근무 · 당비비 (${tName})`;
+  }
+
+  async function syncSaveAll() {
+    savePersonalLocal();
+    if (ui.activeRoomId) saveRoomLocal();
+    const base = getBaseScriptUrl();
+    if (!base) {
+      clearDirty();
+      setSaveBtn("ok", "저장됨 ✓");
+      return;
+    }
     if (isSaving) return;
     isSaving = true;
     setSaveBtn("busy", "저장 중...");
     try {
-      const res = await fetch(url, {
+      const targetRoom = ui.activeRoomId || `personal_${personal.name || "user"}`;
+      const sep = base.includes("?") ? "&" : "?";
+      const res = await fetch(`${base}${sep}room=${encodeURIComponent(targetRoom)}`, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "batchSave",
-          roomId: state.roomId,
-          memberShifts: { ...dirty.memberShifts },
-          addedEvents: Object.values(dirty.addedEvents),
-          deletedEventIds: Object.keys(dirty.deletedEventIds),
-          config: { ...dirty.config }
+          roomId: targetRoom,
+          memberShifts: ui.activeRoomId
+            ? { ...dirty.roomShifts, [personal.name]: { ...dirty.personalShifts } }
+            : { [personal.name]: { ...dirty.personalShifts } },
+          addedEvents: Object.values(ui.activeRoomId ? dirty.roomEventsAdded : dirty.personalEventsAdded),
+          deletedEventIds: Object.keys(ui.activeRoomId ? dirty.roomEventsDeleted : dirty.personalEventsDeleted),
+          config: {
+            myName: personal.name,
+            workMode: personal.workMode,
+            fixedType: personal.fixedType,
+            team: personal.team
+          }
         })
       });
       const json = await res.json();
+      isSaving = false;
       if (json && json.ok) {
         clearDirty();
-        saveLocal();
-        isSaving = false;
         setSaveBtn("ok", "저장됨 ✓");
       } else {
-        isSaving = false;
         setSaveBtn("err", "저장 실패");
       }
-    } catch (err) {
+    } catch (e) {
       isSaving = false;
       setSaveBtn("err", "저장 실패");
     }
   }
 
-  function badgeClass(status, member) {
-    if (!status) return "b-empty";
-    if (status === "D") return "b-D";
-    if (status === "E") return "b-E";
-    if (status === "N") return "b-N";
-    if (isOffStatus(status, member)) return "b-off";
-    return "b-work";
+  async function pullCurrentView() {
+    const base = getBaseScriptUrl();
+    if (!base) { updateSaveBtn(); return; }
+    setSaveBtn("busy", "불러오는 중...");
+    try {
+      const targetRoom = ui.activeRoomId || `personal_${personal.name || "user"}`;
+      const sep = base.includes("?") ? "&" : "?";
+      const res = await fetch(`${base}${sep}room=${encodeURIComponent(targetRoom)}`);
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        if (ui.activeRoomId) {
+          if (json.data.memberShifts) roomData.memberShifts = { ...roomData.memberShifts, ...json.data.memberShifts };
+          if (json.data.events) roomData.events = json.data.events;
+          saveRoomLocal();
+        } else {
+          if (json.data.memberShifts && json.data.memberShifts[personal.name]) {
+            personal.manualShifts = { ...personal.manualShifts, ...json.data.memberShifts[personal.name] };
+          }
+          if (json.data.events) personal.events = json.data.events;
+          savePersonalLocal();
+        }
+        clearDirty();
+        renderAll();
+        setSaveBtn("ok", "저장됨 ✓");
+      } else {
+        setSaveBtn("err", "연결 오류");
+      }
+    } catch (e) {
+      setSaveBtn("err", "오프라인");
+    }
   }
 
   function renderAll() {
-    const members = state.config.members;
-    const isCouple = members.length <= 2;
-    const n1 = members[0] || "정현";
-    const n2 = members[1] || "박재진";
-    const showMutual = isMutualHighlightOn();
+    const inSharedRoom = Boolean(ui.activeRoomId);
 
-    const joinBanner = document.getElementById("join-banner");
-    if (myProfile.name && !members.includes(myProfile.name)) {
-      joinBanner.classList.remove("hidden");
-      document.getElementById("join-banner-text").textContent = `'${myProfile.name}' 프로필로 이 방에 합류할까요?`;
+    // Header sub-pill
+    document.getElementById("header-sub-pill").textContent = inSharedRoom
+      ? `${roomData.roomTitle} (${roomData.members.length}명)`
+      : `${personal.name} · ${getWorkModeLabel()}`;
+
+    // Shared Room Banner
+    const banner = document.getElementById("room-banner");
+    if (inSharedRoom && ui.mainTab !== "rooms") {
+      banner.classList.remove("hidden");
+      document.getElementById("room-banner-title").textContent =
+        `${roomData.roomTitle} (${roomData.members.join("·")})`;
+      const joinBtn = document.getElementById("join-room-btn");
+      joinBtn.classList.toggle("hidden", roomData.members.includes(personal.name));
     } else {
-      joinBanner.classList.add("hidden");
+      banner.classList.add("hidden");
     }
 
-    document.getElementById("room-switcher-btn").textContent =
-      `${state.config.roomTitle || state.roomId} (${members.length}명) ▾`;
-    document.getElementById("month-label").textContent = `${state.year}년 ${state.month}월`;
+    // Tab views visibility
+    const showCal = (ui.mainTab === "my") || (ui.mainTab === "rooms" && inSharedRoom);
+    const showRooms = (ui.mainTab === "rooms" && !inSharedRoom);
+    const showSettings = (ui.mainTab === "settings");
+
+    document.getElementById("view-calendar").classList.toggle("hidden", !showCal);
+    document.getElementById("view-rooms").classList.toggle("hidden", !showRooms);
+    document.getElementById("view-settings").classList.toggle("hidden", !showSettings);
+
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === ui.mainTab);
+    });
+
+    if (showCal) renderCalendar();
+    if (showRooms) renderRoomsTab();
+    if (showSettings) renderSettingsTab();
+    updateSaveBtn();
+  }
+
+  function renderCalendar() {
+    const inRoom = Boolean(ui.activeRoomId);
+    const members = inRoom ? roomData.members : [personal.name];
+    const isCouple = inRoom && members.length === 2;
+    const showMutual = personal.showMutual !== "0";
+
+    document.getElementById("month-label").textContent = `${ui.year}년 ${ui.month}월`;
 
     const pillsEl = document.getElementById("people-pills");
     pillsEl.innerHTML = members.slice(0, 4).map((m, idx) => {
-      const isMe = m === myProfile.name;
-      const icon = idx === 0 ? "🌸" : idx === 1 ? "❄️" : "✨";
-      return `<button class="person-pill ${isMe ? "me" : ""}" data-pidx="${idx}">${icon} ${escapeHtml(m)}</button>`;
+      const isMe = m === personal.name;
+      return `<button class="person-pill ${isMe ? "me" : ""}" data-pidx="${idx}">${isMe ? "❄️" : "🌸"} ${escapeHtml(m)}</button>`;
     }).join("");
     pillsEl.querySelectorAll(".person-pill").forEach((b) => {
       b.onclick = () => showStats(Number(b.dataset.pidx));
     });
 
-    document.getElementById("legend-names").textContent = isCouple
-      ? `위 ${n1} · 아래 ${n2}`
-      : `${members.length}명 전원 휴무 ★ 표시 · 달력 터치로 내 근무 입력`;
+    document.getElementById("legend-names").textContent = !inRoom
+      ? (personal.workMode === "flexible" ? "날짜 터치로 D → E → N → off 입력" : `${getWorkModeLabel()} 자동 표시`)
+      : (isCouple ? `위 ${members[0]} · 아래 ${members[1]}` : `${members.length}명 전원 휴무 ★ 강조`);
 
+    document.getElementById("mutual-toggle-wrap").classList.toggle("hidden", !inRoom);
     document.getElementById("mutual-switch").classList.toggle("on", showMutual);
-    document.getElementById("setting-mutual-switch").classList.toggle("on", showMutual);
-    document.getElementById("setting-lock-others").classList.toggle("on", isLockOthersOn());
-    document.getElementById("touch-switch").classList.toggle("on", state.touchMode);
+    document.getElementById("touch-switch").classList.toggle("on", ui.touchMode);
 
-    const daysInMonth = new Date(state.year, state.month, 0).getDate();
-    const firstDow = new Date(state.year, state.month - 1, 1).getDay();
-    const prevMonthDays = new Date(state.year, state.month - 1, 0).getDate();
+    const daysInMonth = new Date(ui.year, ui.month, 0).getDate();
+    const firstDow = new Date(ui.year, ui.month - 1, 1).getDay();
+    const prevMonthDays = new Date(ui.year, ui.month - 1, 0).getDate();
     const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
     const grid = document.getElementById("cal-grid");
     const frag = document.createDocumentFragment();
+    const activeEvents = inRoom ? roomData.events : personal.events;
 
     for (let i = 0; i < totalCells; i++) {
-      let y = state.year, m = state.month, d = 0, isOther = false;
+      let y = ui.year, m = ui.month, d = 0, isOther = false;
       if (i < firstDow) {
         d = prevMonthDays - firstDow + i + 1; m--; if (m < 1) { m = 12; y--; } isOther = true;
       } else if (i >= firstDow + daysInMonth) {
@@ -1185,16 +1248,21 @@
 
       const ds = fmtDate(y, m, d);
       const dow = i % 7;
-      const summary = getDaySummary(ds);
       const holiday = KR_HOLIDAYS[ds] || "";
-      const dayEvs = state.events.filter((e) => e.date === ds);
+      const dayEvs = activeEvents.filter((e) => e.date === ds);
+
+      const statuses = inRoom
+        ? members.map((mem, idx) => getRoomMemberShift(mem, ds, idx))
+        : [getMyShiftForDate(ds)];
+      const offCount = statuses.filter((s) => isOffStatus(s)).length;
+      const isMutual = inRoom && members.length >= 2 && offCount === members.length;
 
       const cell = document.createElement("div");
       cell.dataset.date = ds;
       let cellCls = "day-cell";
       if (ds === todayCache.str) cellCls += " today";
-      if (ds === state.selectedDate) cellCls += " selected";
-      if (showMutual && summary.isMutual) cellCls += " mutual-off";
+      if (ds === ui.selectedDate) cellCls += " selected";
+      if (showMutual && isMutual) cellCls += " mutual-off";
       cell.className = cellCls;
 
       const numEl = document.createElement("div");
@@ -1207,22 +1275,27 @@
       numEl.textContent = holiday ? `${d}.${holiday}` : String(d);
       cell.appendChild(numEl);
 
-      if (isCouple) {
-        const s1 = summary.statuses[0] || "";
-        const s2 = summary.statuses[1] || "";
+      if (!inRoom) {
+        // Personal 1-person badge
+        const st = statuses[0];
+        const b = document.createElement("div");
+        b.className = "badge " + badgeClass(st);
+        b.textContent = st || "-";
+        cell.appendChild(b);
+      } else if (isCouple) {
         const b1 = document.createElement("div");
-        b1.className = "badge " + badgeClass(s1, n1);
-        b1.textContent = s1 || "-";
+        b1.className = "badge " + badgeClass(statuses[0]);
+        b1.textContent = statuses[0] || "-";
         const b2 = document.createElement("div");
-        b2.className = "badge " + badgeClass(s2, n2);
-        b2.textContent = s2 || "-";
+        b2.className = "badge " + badgeClass(statuses[1]);
+        b2.textContent = statuses[1] || "-";
         cell.appendChild(b1);
         cell.appendChild(b2);
-      } else if (summary.offCount > 0) {
-        const sumBadge = document.createElement("div");
-        sumBadge.className = "badge " + (summary.isMutual ? "b-all" : "b-part");
-        sumBadge.textContent = summary.isMutual ? `★${summary.total}명` : `${summary.offCount}/${summary.total}휴`;
-        cell.appendChild(sumBadge);
+      } else if (offCount > 0) {
+        const sumB = document.createElement("div");
+        sumB.className = "badge " + (isMutual ? "b-all" : "b-part");
+        sumB.textContent = isMutual ? `★${members.length}명` : `${offCount}/${members.length}휴`;
+        cell.appendChild(sumB);
       }
 
       if (dayEvs.length > 0) {
@@ -1235,16 +1308,38 @@
       }
 
       cell.onclick = () => {
-        state.selectedDate = ds;
-        if (state.touchMode) {
-          const targetMember = isCouple ? n1 : (members.includes(myProfile.name) ? myProfile.name : members[0]);
-          const idx = Math.max(0, members.indexOf(targetMember));
-          const cur = getMemberShift(targetMember, ds, idx);
-          const mySeq = (myProfile.patternSeq || "").split(",").map((s) => s.trim()).filter(Boolean);
-          const pool = isCouple ? JH_CYCLE : (mySeq.length ? [...new Set([...mySeq, ""])] : ["휴", "근무", ""]);
-          const next = pool[(pool.indexOf(cur) + 1) % pool.length];
-          setMemberShift(targetMember, ds, next);
-          saveLocal();
+        ui.selectedDate = ds;
+        if (ui.touchMode) {
+          if (!inRoom) {
+            const cur = personal.manualShifts[ds] || "";
+            const pool = [...FLEX_CYCLE, ""];
+            const next = pool[(pool.indexOf(cur) + 1) % pool.length];
+            if (next) personal.manualShifts[ds] = next;
+            else delete personal.manualShifts[ds];
+            dirty.personalShifts[ds] = next;
+            savePersonalLocal();
+          } else {
+            const targetMem = members.includes(personal.name) ? personal.name : members[0];
+            if (targetMem === personal.name) {
+              const cur = personal.manualShifts[ds] || "";
+              const pool = [...FLEX_CYCLE, ""];
+              const next = pool[(pool.indexOf(cur) + 1) % pool.length];
+              if (next) personal.manualShifts[ds] = next;
+              else delete personal.manualShifts[ds];
+              dirty.personalShifts[ds] = next;
+              savePersonalLocal();
+            } else {
+              if (!roomData.memberShifts[targetMem]) roomData.memberShifts[targetMem] = {};
+              const cur = roomData.memberShifts[targetMem][ds] || "";
+              const pool = [...FLEX_CYCLE, ""];
+              const next = pool[(pool.indexOf(cur) + 1) % pool.length];
+              if (next) roomData.memberShifts[targetMem][ds] = next;
+              else delete roomData.memberShifts[targetMem][ds];
+              if (!dirty.roomShifts[targetMem]) dirty.roomShifts[targetMem] = {};
+              dirty.roomShifts[targetMem][ds] = next;
+              saveRoomLocal();
+            }
+          }
           updateSaveBtn();
         }
         renderAll();
@@ -1256,62 +1351,81 @@
     grid.innerHTML = "";
     grid.appendChild(frag);
     renderDetailCard();
-    if (state.tab === "mutual") renderMutualPage();
-    renderSettingsPage();
-    updateSaveBtn();
   }
 
   function renderDetailCard() {
-    const ds = state.selectedDate;
+    const inRoom = Boolean(ui.activeRoomId);
+    const ds = ui.selectedDate;
     const [y, m, d] = ds.split("-").map(Number);
     const dowName = WEEK_NAMES[new Date(y, m - 1, d).getDay()];
-    const members = state.config.members;
-    const summary = getDaySummary(ds);
     const holiday = KR_HOLIDAYS[ds] ? ` · ${KR_HOLIDAYS[ds]}` : "";
+    const members = inRoom ? roomData.members : [personal.name];
 
-    document.getElementById("detail-title").textContent =
-      `${m}월 ${d}일 (${dowName})${holiday} · ${summary.offCount}/${summary.total} 휴무${summary.isMutual ? " (전원 일치) ★" : ""}`;
+    if (!inRoom) {
+      const mySt = getMyShiftForDate(ds) || "미입력";
+      document.getElementById("detail-title").textContent = `${m}월 ${d}일 (${dowName})${holiday} · 내 근무: ${mySt}`;
+    } else {
+      const sts = members.map((mem, i) => getRoomMemberShift(mem, ds, i));
+      const offCnt = sts.filter((s) => isOffStatus(s)).length;
+      document.getElementById("detail-title").textContent =
+        `${m}월 ${d}일 (${dowName})${holiday} · ${offCnt}/${members.length} 휴무`;
+    }
 
+    // Member rows
     const rowsEl = document.getElementById("member-rows");
-    rowsEl.innerHTML = members.map((member, idx) => {
-      const st = getMemberShift(member, ds, idx);
-      const isMe = member === myProfile.name;
-      const editable = canEditMember(member);
-      const isOff = isOffStatus(st, member);
-      const label = st ? (isOff ? `${st} (휴무)` : st) : "미입력";
+    rowsEl.innerHTML = members.map((mem, idx) => {
+      const st = inRoom ? getRoomMemberShift(mem, ds, idx) : getMyShiftForDate(ds);
+      const isMe = mem === personal.name;
+      const locked = inRoom && members.length >= 3 && !isMe;
       return `
-        <div class="member-row ${editable ? "" : "locked"}">
-          <span>${escapeHtml(member)}${isMe ? " (나)" : ""}${editable ? "" : " 🔒"}</span>
-          <span class="status-pill ${badgeClass(st, member)}">${escapeHtml(label)}</span>
+        <div class="member-row ${locked ? "locked" : ""}">
+          <span>${escapeHtml(mem)}${isMe ? " (나)" : ""}${locked ? " 🔒" : ""}</span>
+          <span class="status-pill ${badgeClass(st)}">${escapeHtml(st || "미입력")}</span>
         </div>
       `;
     }).join("");
 
+    // Shift editor
     const editor = document.getElementById("shift-editor");
-    editor.classList.toggle("hidden", !state.editorOpen);
-
-    if (state.editorOpen) {
-      const mySeq = (myProfile.patternSeq || "").split(",").map((s) => s.trim()).filter(Boolean);
-      const opts = Array.from(new Set(["", ...JH_CYCLE, "당", "비", "휴", "연차", "가능", "불가", ...mySeq]));
-      editor.innerHTML = members.filter((m) => canEditMember(m)).map((member) => {
-        const idx = members.indexOf(member);
-        const cur = getMemberShift(member, ds, idx);
-        const chips = opts.slice(0, 8).map((opt) =>
-          `<button class="opt-btn ${cur === opt ? "active" : ""}" data-m="${escapeHtml(member)}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
+    editor.classList.toggle("hidden", !ui.editorOpen);
+    if (ui.editorOpen) {
+      const opts = ["", "D", "E", "N", "off", "당", "비", "연차", "9-6"];
+      const editableMembers = members.filter((m) => !inRoom || members.length <= 2 || m === personal.name);
+      editor.innerHTML = editableMembers.map((mem) => {
+        const cur = mem === personal.name
+          ? (personal.manualShifts[ds] || "")
+          : ((roomData.memberShifts[mem] && roomData.memberShifts[mem][ds]) || "");
+        const chips = opts.map((opt) =>
+          `<button class="opt-btn ${cur === opt ? "active" : ""}" data-m="${escapeHtml(mem)}" data-v="${escapeHtml(opt)}">${opt || "자동"}</button>`
         ).join("");
-        return `<div class="editor-row"><span class="editor-label">${escapeHtml(member)}</span><div class="chip-group">${chips}</div></div>`;
+        return `<div class="editor-row"><span class="editor-label">${escapeHtml(mem)}</span><div class="chip-group">${chips}</div></div>`;
       }).join("");
 
       editor.querySelectorAll(".opt-btn").forEach((btn) => {
         btn.onclick = () => {
-          setMemberShift(btn.dataset.m, ds, btn.dataset.v);
-          saveLocal();
+          const mem = btn.dataset.m;
+          const val = btn.dataset.v;
+          if (mem === personal.name) {
+            if (val) personal.manualShifts[ds] = val;
+            else delete personal.manualShifts[ds];
+            dirty.personalShifts[ds] = val;
+            savePersonalLocal();
+          } else {
+            if (!roomData.memberShifts[mem]) roomData.memberShifts[mem] = {};
+            if (val) roomData.memberShifts[mem][ds] = val;
+            else delete roomData.memberShifts[mem][ds];
+            if (!dirty.roomShifts[mem]) dirty.roomShifts[mem] = {};
+            dirty.roomShifts[mem][ds] = val;
+            saveRoomLocal();
+          }
           renderAll();
         };
       });
     }
 
-    const dayEvents = state.events.filter((e) => e.date === ds);
+    // Events
+    const activeEvents = inRoom ? roomData.events : personal.events;
+    const dayEvents = activeEvents.filter((e) => e.date === ds);
     const listEl = document.getElementById("event-list");
     listEl.innerHTML = dayEvents.length
       ? dayEvents.map((ev) => `
@@ -1325,92 +1439,102 @@
     listEl.querySelectorAll(".del-ev").forEach((btn) => {
       btn.onclick = () => {
         const id = btn.dataset.del;
-        state.events = state.events.filter((e) => e.id !== id);
-        if (dirty.addedEvents[id]) delete dirty.addedEvents[id];
-        else dirty.deletedEventIds[id] = true;
-        saveLocal();
+        if (inRoom) {
+          roomData.events = roomData.events.filter((e) => e.id !== id);
+          if (dirty.roomEventsAdded[id]) delete dirty.roomEventsAdded[id];
+          else dirty.roomEventsDeleted[id] = true;
+          saveRoomLocal();
+        } else {
+          personal.events = personal.events.filter((e) => e.id !== id);
+          if (dirty.personalEventsAdded[id]) delete dirty.personalEventsAdded[id];
+          else dirty.personalEventsDeleted[id] = true;
+          savePersonalLocal();
+        }
         renderAll();
       };
     });
   }
 
-  function renderMutualPage() {
-    const daysInMonth = new Date(state.year, state.month, 0).getDate();
-    const rows = [];
-    for (let d = 1; d <= daysInMonth; d++) {
-      const ds = fmtDate(state.year, state.month, d);
-      const s = getDaySummary(ds);
-      if (s.offCount >= 2) rows.push({ ds, ...s });
-    }
-    document.getElementById("mutual-page-title").textContent =
-      `${state.year}년 ${state.month}월 같이 쉬는 날 (${rows.filter((r) => r.isMutual).length}일 전원 일치)`;
-    const box = document.getElementById("mutual-full-list");
-    if (!rows.length) {
-      box.innerHTML = `<div style="font-size:13px;color:#64748B;padding:8px 0;">이번 달에는 겹치는 휴무일이 없습니다.</div>`;
-      return;
-    }
-    box.innerHTML = rows.map((r) => {
-      const [y, m, d] = r.ds.split("-").map(Number);
-      const dow = WEEK_NAMES[new Date(y, m - 1, d).getDay()];
-      return `
-        <div class="off-list-item">
-          <div>
-            <strong>${m}월 ${d}일 (${dow})</strong>
-            <div style="font-size:12px;color:#64748B;">${r.statuses.map((st, i) => `${state.config.members[i]}:${st || "-"}`).join(" · ")}</div>
-          </div>
-          <span class="mini-off">${r.isMutual ? "★ 전원 일치" : `${r.offCount}/${r.total} 휴무`}</span>
+  function renderRoomsTab() {
+    const rooms = loadRoomsIndex();
+    document.getElementById("rooms-list-title").textContent = `참여 중인 공유 방 (${rooms.length}개)`;
+    const box = document.getElementById("rooms-box-list");
+    box.innerHTML = rooms.map((r) => `
+      <div class="room-box-item">
+        <div style="min-width:0;">
+          <div class="room-box-title">${escapeHtml(r.title)}</div>
+          <div class="room-box-sub">${escapeHtml((r.members || []).join(" · "))} (${(r.members || []).length}명)</div>
         </div>
-      `;
-    }).join("");
-  }
-
-  function renderSettingsPage() {
-    const seq = myProfile.patternSeq || "";
-    document.querySelectorAll("#pattern-presets .seg-btn, #pattern-presets-2 .seg-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.preset === seq);
-    });
-    document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.theme === state.config.offTheme);
-    });
-    document.getElementById("inp-my-name").value = myProfile.name || "";
-    document.getElementById("inp-pattern-seq").value = myProfile.patternSeq || "";
-    document.getElementById("inp-pattern-anchor").value = myProfile.patternAnchor || "2026-12-30";
-    document.getElementById("inp-off-keywords").value = myProfile.offKeywords || "비,휴,off,연차,가능";
-    document.getElementById("inp-members").value = (state.config.members || []).join(", ");
-    document.getElementById("inp-pin").value = state.config.pin || "";
-    document.getElementById("inp-script-url").value = SCRIPT_URL || state.customUrl || "";
-  }
-
-  function openRoomModal() {
-    const list = loadRoomsIndex();
-    const box = document.getElementById("room-list-box");
-    box.innerHTML = list.map((r) => `
-      <div class="room-card ${r.id === state.roomId ? "active" : ""}">
-        <div>
-          <strong style="font-size:13.5px;">${escapeHtml(r.title)}</strong>
-          <div style="font-size:11.5px;color:#64748B;">코드: ${escapeHtml(r.id)} · ${(r.members || []).join(", ")}</div>
+        <div class="room-box-actions">
+          <button class="share-mini-btn" data-share="${escapeHtml(r.id)}">초대</button>
+          <button class="enter-pill" data-enter="${escapeHtml(r.id)}">입장 ›</button>
         </div>
-        <button class="secondary-btn" data-go="${escapeHtml(r.id)}">${r.id === state.roomId ? "현재 방" : "이동"}</button>
       </div>
     `).join("");
-    box.querySelectorAll("[data-go]").forEach((btn) => {
+
+    box.querySelectorAll("[data-enter]").forEach((btn) => {
       btn.onclick = () => {
-        if (btn.dataset.go !== state.roomId) window.location.href = buildRoomUrl(btn.dataset.go);
+        const id = btn.dataset.enter;
+        loadRoomLocal(id);
+        ui.activeRoomId = id;
+        renderAll();
+        pullCurrentView();
       };
     });
-    document.getElementById("room-modal").classList.remove("hidden");
+
+    box.querySelectorAll("[data-share]").forEach((btn) => {
+      btn.onclick = async () => {
+        const link = buildRoomShareUrl(btn.dataset.share);
+        try {
+          await navigator.clipboard.writeText(link);
+          alert("방 초대 링크를 복사했습니다:
+" + link);
+        } catch (e) {
+          prompt("아래 링크를 복사하세요", link);
+        }
+      };
+    });
+  }
+
+  function renderSettingsTab() {
+    document.getElementById("inp-my-name").value = personal.name || "";
+
+    document.querySelectorAll("#work-mode-tabs .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.wmode === personal.workMode);
+    });
+    document.getElementById("fixed-panel").classList.toggle("hidden", personal.workMode !== "fixed");
+    document.getElementById("flexible-panel").classList.toggle("hidden", personal.workMode !== "flexible");
+
+    document.querySelectorAll("[data-ftype]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.ftype === personal.fixedType);
+    });
+    document.getElementById("dangbibi-teams").classList.toggle("hidden", personal.fixedType !== "dangbibi");
+    document.getElementById("9to6-desc").classList.toggle("hidden", personal.fixedType !== "9to6");
+
+    document.querySelectorAll("[data-team]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.team === personal.team);
+    });
+
+    document.getElementById("setting-mutual-switch").classList.toggle("on", personal.showMutual !== "0");
+    document.querySelectorAll("#theme-buttons .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.theme === personal.offTheme);
+    });
+    document.getElementById("inp-pin").value = personal.pin || "";
+    document.getElementById("inp-script-url").value = SCRIPT_URL || personal.customUrl || "";
   }
 
   function showStats(pidx) {
-    const member = state.config.members[pidx] || "참여자";
-    const daysInMonth = new Date(state.year, state.month, 0).getDate();
+    const inRoom = Boolean(ui.activeRoomId);
+    const members = inRoom ? roomData.members : [personal.name];
+    const mem = members[pidx] || personal.name;
+    const daysInMonth = new Date(ui.year, ui.month, 0).getDate();
     const counts = {};
     for (let d = 1; d <= daysInMonth; d++) {
-      const ds = fmtDate(state.year, state.month, d);
-      const s = getMemberShift(member, ds, pidx) || "미입력";
+      const ds = fmtDate(ui.year, ui.month, d);
+      const s = (inRoom ? getRoomMemberShift(mem, ds, pidx) : getMyShiftForDate(ds)) || "미입력";
       counts[s] = (counts[s] || 0) + 1;
     }
-    document.getElementById("stat-modal-title").textContent = `${state.month}월 ${member} 요약`;
+    document.getElementById("stat-modal-title").textContent = `${ui.month}월 ${mem} 근무 요약`;
     document.getElementById("stat-modal-body").innerHTML = Object.entries(counts)
       .map(([k, v]) => `<div style="display:flex;justify-content:space-between;"><span>${escapeHtml(k)}</span><strong>${v}일</strong></div>`)
       .join("");
@@ -1419,7 +1543,7 @@
 
   let enteredPin = "";
   function checkPinLock() {
-    const pin = (state.config.pin || "").trim();
+    const pin = (personal.pin || "").trim();
     const lockEl = document.getElementById("lock-screen");
     if (pin.length === 4 && sessionStorage.getItem("unlocked_pin") !== pin) {
       enteredPin = "";
@@ -1443,7 +1567,7 @@
         if (enteredPin.length < 4) {
           enteredPin += k; updatePinDots();
           if (enteredPin.length === 4) {
-            if (enteredPin === state.config.pin) {
+            if (enteredPin === personal.pin) {
               sessionStorage.setItem("unlocked_pin", enteredPin);
               document.getElementById("lock-screen").classList.add("hidden");
             } else {
@@ -1456,160 +1580,122 @@
     });
   }
 
-  /* Events */
-  document.getElementById("room-switcher-btn").onclick = openRoomModal;
-  document.getElementById("open-room-modal-btn").onclick = openRoomModal;
-  document.getElementById("close-room-modal").onclick = () => document.getElementById("room-modal").classList.add("hidden");
-
-  document.getElementById("join-room-btn").onclick = () => {
-    const name = myProfile.name.trim();
-    if (!name) return;
-    if (!state.config.members.includes(name)) state.config.members.push(name);
-    state.config.memberPatterns[name] = {
-      seq: myProfile.patternSeq,
-      anchor: myProfile.patternAnchor,
-      offKeywords: myProfile.offKeywords
+  /* Bottom Navigation */
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.onclick = () => {
+      const tab = btn.dataset.tab;
+      ui.mainTab = tab;
+      if (tab === "my") {
+        ui.activeRoomId = null;
+      } else if (tab === "rooms") {
+        ui.activeRoomId = null; // Show room list boxes first
+      }
+      renderAll();
     };
-    dirty.config.members = state.config.members.join(",");
-    dirty.config.memberPatterns = JSON.stringify(state.config.memberPatterns);
-    saveLocal();
+  });
+
+  /* Shared Room Banner Actions */
+  document.getElementById("back-rooms-btn").onclick = () => {
+    ui.activeRoomId = null;
+    ui.mainTab = "rooms";
     renderAll();
   };
 
-  document.getElementById("copy-invite-btn").onclick = async () => {
-    const link = buildRoomUrl(state.roomId);
+  document.getElementById("join-room-btn").onclick = () => {
+    if (!ui.activeRoomId || !personal.name) return;
+    if (!roomData.members.includes(personal.name)) roomData.members.push(personal.name);
+    roomData.memberProfiles[personal.name] = {
+      workMode: personal.workMode,
+      fixedType: personal.fixedType,
+      team: personal.team
+    };
+    dirty.roomConfig = true;
+    saveRoomLocal();
+    renderAll();
+  };
+
+  document.getElementById("copy-room-link-btn").onclick = async () => {
+    if (!ui.activeRoomId) return;
+    const link = buildRoomShareUrl(ui.activeRoomId);
     try {
       await navigator.clipboard.writeText(link);
-      alert("초대 링크를 복사했습니다:\n" + link);
+      alert("공유 방 링크를 복사했습니다:
+" + link);
     } catch (e) {
       prompt("아래 링크를 복사하세요", link);
     }
   };
 
+  /* Create Room in Tab 2 */
   document.getElementById("create-room-btn").onclick = () => {
     const title = (document.getElementById("new-room-title").value || "").trim() || "새 일정 방";
-    const members = (document.getElementById("new-room-members").value || "박재진, 정현, 성준")
+    const members = (document.getElementById("new-room-members").value || `${personal.name}, 정현, 성준`)
       .split(",").map((s) => s.trim()).filter(Boolean);
     const newId = genRoomCode();
-    const patterns = {};
-    if (myProfile.name) {
-      patterns[myProfile.name] = {
-        seq: myProfile.patternSeq,
-        anchor: myProfile.patternAnchor,
-        offKeywords: myProfile.offKeywords
-      };
-    }
-    const initialData = {
+    roomData = {
+      roomId: newId,
+      roomTitle: title,
+      members: members.length >= 2 ? members : [personal.name, "정현"],
       memberShifts: {},
-      events: [],
-      config: {
-        roomTitle: title,
-        members: members.length >= 2 ? members : ["박재진", "정현"],
-        memberPatterns: patterns,
-        offKeywords: myProfile.offKeywords,
-        offTheme: state.config.offTheme,
-        pin: "",
-        showMutual: "1",
-        lockOthers: "1"
+      memberProfiles: {
+        [personal.name]: {
+          workMode: personal.workMode,
+          fixedType: personal.fixedType,
+          team: personal.team
+        }
       },
-      customUrl: state.customUrl,
-      dirty: { memberShifts: {}, addedEvents: {}, deletedEventIds: {}, config: {} }
+      events: []
     };
-    localStorage.setItem(storageKeyForRoom(newId), JSON.stringify(initialData));
-    upsertRoomIndex({ id: newId, title, members: initialData.config.members });
-    window.location.href = buildRoomUrl(newId);
+    ui.activeRoomId = newId;
+    saveRoomLocal();
+    document.getElementById("new-room-title").value = "";
+    document.getElementById("new-room-members").value = "";
+    renderAll();
   };
 
-  document.querySelectorAll("#pattern-presets .seg-btn, #pattern-presets-2 .seg-btn").forEach((btn) => {
+  /* Settings Controls (Tab 3) */
+  document.querySelectorAll("#work-mode-tabs .seg-btn").forEach((btn) => {
     btn.onclick = () => {
-      document.getElementById("inp-pattern-seq").value = btn.dataset.preset;
-      myProfile.patternSeq = btn.dataset.preset;
-      saveMyProfile();
-      renderSettingsPage();
+      personal.workMode = btn.dataset.wmode;
+      renderSettingsTab();
+    };
+  });
+
+  document.querySelectorAll("[data-ftype]").forEach((btn) => {
+    btn.onclick = () => {
+      personal.fixedType = btn.dataset.ftype;
+      renderSettingsTab();
+    };
+  });
+
+  document.querySelectorAll("[data-team]").forEach((btn) => {
+    btn.onclick = () => {
+      personal.team = btn.dataset.team;
+      renderSettingsTab();
     };
   });
 
   document.getElementById("save-profile-btn").onclick = () => {
-    const name = document.getElementById("inp-my-name").value.trim() || "박재진";
-    const seq = document.getElementById("inp-pattern-seq").value.trim();
-    const anchor = document.getElementById("inp-pattern-anchor").value || "2026-12-30";
-    const kw = document.getElementById("inp-off-keywords").value.trim() || "비,휴,off,연차,가능";
-    myProfile = { name, patternSeq: seq, patternAnchor: anchor, offKeywords: kw };
-    saveMyProfile();
-
-    state.config.memberPatterns[name] = { seq, anchor, offKeywords: kw };
-    state.config.offKeywords = kw;
-    dirty.config.memberPatterns = JSON.stringify(state.config.memberPatterns);
-    dirty.config.offKeywords = kw;
-    saveLocal();
-    renderAll();
-    alert("내 프로필과 근무 패턴이 저장되었습니다. 모든 방에 자동 반영됩니다.");
-  };
-
-  document.getElementById("save-members-btn").onclick = () => {
-    const arr = document.getElementById("inp-members").value.split(",").map((s) => s.trim()).filter(Boolean);
-    if (arr.length < 2) { alert("참여자는 최소 2명 이상 입력해 주세요."); return; }
-    state.config.members = arr;
-    dirty.config.members = arr.join(",");
-    saveLocal();
+    personal.name = document.getElementById("inp-my-name").value.trim() || "박재진";
+    dirty.personalConfig = true;
+    savePersonalLocal();
+    ui.activeRoomId = null;
+    ui.mainTab = "my";
     renderAll();
   };
-
-  document.getElementById("setting-lock-others").onclick = () => {
-    const next = isLockOthersOn() ? "0" : "1";
-    state.config.lockOthers = next;
-    dirty.config.lockOthers = next;
-    saveLocal();
-    renderAll();
-  };
-
-  document.getElementById("prev-month").onclick = () => { state.month--; if (state.month < 1) { state.month = 12; state.year--; } renderAll(); };
-  document.getElementById("next-month").onclick = () => { state.month++; if (state.month > 12) { state.month = 1; state.year++; } renderAll(); };
-  document.getElementById("today-btn").onclick = () => { todayCache = getTodayParts(); state.year = todayCache.year; state.month = todayCache.month; state.selectedDate = todayCache.str; renderAll(); };
 
   const toggleMutual = () => {
-    const next = isMutualHighlightOn() ? "0" : "1";
-    state.config.showMutual = next;
-    dirty.config.showMutual = next;
-    saveLocal();
+    personal.showMutual = personal.showMutual === "0" ? "1" : "0";
+    savePersonalLocal();
     renderAll();
   };
   document.getElementById("mutual-toggle-wrap").onclick = toggleMutual;
   document.getElementById("setting-mutual-switch").onclick = toggleMutual;
-  document.getElementById("touch-toggle-wrap").onclick = () => { state.touchMode = !state.touchMode; renderAll(); };
-  document.getElementById("toggle-editor-btn").onclick = () => { state.editorOpen = !state.editorOpen; renderDetailCard(); };
-
-  document.getElementById("event-form").onsubmit = (e) => {
-    e.preventDefault();
-    const titleEl = document.getElementById("ev-title-input");
-    const timeEl = document.getElementById("ev-time-input");
-    const title = titleEl.value.trim();
-    if (!title) return;
-    const ev = { id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000), date: state.selectedDate, title, time: timeEl.value || "" };
-    state.events.push(ev);
-    dirty.addedEvents[ev.id] = ev;
-    titleEl.value = ""; timeEl.value = "";
-    saveLocal();
-    renderAll();
-  };
-
-  document.querySelectorAll(".nav-item").forEach((btn) => {
-    btn.onclick = () => {
-      const tab = btn.dataset.tab;
-      state.tab = tab;
-      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b === btn));
-      document.getElementById("view-calendar").classList.toggle("hidden", tab !== "calendar");
-      document.getElementById("view-mutual").classList.toggle("hidden", tab !== "mutual");
-      document.getElementById("view-settings").classList.toggle("hidden", tab !== "settings");
-      if (tab === "mutual") renderMutualPage();
-    };
-  });
 
   document.querySelectorAll("#theme-buttons .seg-btn").forEach((btn) => {
     btn.onclick = () => {
-      state.config.offTheme = btn.dataset.theme;
-      dirty.config.offTheme = state.config.offTheme;
-      saveLocal();
+      personal.offTheme = btn.dataset.theme;
+      savePersonalLocal();
       applyTheme();
       renderAll();
     };
@@ -1618,31 +1704,66 @@
   document.getElementById("save-pin-btn").onclick = () => {
     const val = document.getElementById("inp-pin").value.trim();
     if (val && !/^\d{4}$/.test(val)) { alert("비밀번호는 숫자 4자리로 입력해 주세요."); return; }
-    state.config.pin = val;
-    dirty.config.pin = val;
+    personal.pin = val;
     if (val) sessionStorage.setItem("unlocked_pin", val);
-    saveLocal();
-    updateSaveBtn();
+    savePersonalLocal();
     alert(val ? "비밀번호가 적용되었습니다." : "비밀번호가 해제되었습니다.");
   };
 
   document.getElementById("save-url-btn").onclick = () => {
-    state.customUrl = document.getElementById("inp-script-url").value.trim();
-    saveLocal();
-    pullFromSheet(true);
+    personal.customUrl = document.getElementById("inp-script-url").value.trim();
+    savePersonalLocal();
+    pullCurrentView();
   };
-  document.getElementById("save-sync-btn").onclick = () => batchSaveToSheet();
-  document.getElementById("refresh-btn").onclick = () => pullFromSheet(true);
+
+  /* Calendar Controls */
+  document.getElementById("prev-month").onclick = () => { ui.month--; if (ui.month < 1) { ui.month = 12; ui.year--; } renderAll(); };
+  document.getElementById("next-month").onclick = () => { ui.month++; if (ui.month > 12) { ui.month = 1; ui.year++; } renderAll(); };
+  document.getElementById("today-btn").onclick = () => { todayCache = getTodayParts(); ui.year = todayCache.year; ui.month = todayCache.month; ui.selectedDate = todayCache.str; renderAll(); };
+  document.getElementById("touch-toggle-wrap").onclick = () => { ui.touchMode = !ui.touchMode; renderAll(); };
+  document.getElementById("toggle-editor-btn").onclick = () => { ui.editorOpen = !ui.editorOpen; renderDetailCard(); };
+
+  document.getElementById("event-form").onsubmit = (e) => {
+    e.preventDefault();
+    const titleEl = document.getElementById("ev-title-input");
+    const timeEl = document.getElementById("ev-time-input");
+    const title = titleEl.value.trim();
+    if (!title) return;
+    const ev = { id: "ev_" + Date.now() + "_" + Math.floor(Math.random() * 1000), date: ui.selectedDate, title, time: timeEl.value || "" };
+    if (ui.activeRoomId) {
+      roomData.events.push(ev);
+      dirty.roomEventsAdded[ev.id] = ev;
+      saveRoomLocal();
+    } else {
+      personal.events.push(ev);
+      dirty.personalEventsAdded[ev.id] = ev;
+      savePersonalLocal();
+    }
+    titleEl.value = "";
+    timeEl.value = "";
+    renderAll();
+  };
+
+  document.getElementById("save-sync-btn").onclick = () => syncSaveAll();
+  document.getElementById("refresh-btn").onclick = () => pullCurrentView();
   document.getElementById("close-stat-modal").onclick = () => document.getElementById("stat-modal").classList.add("hidden");
 
+  /* Init */
   setupAppIcon();
   initKeypad();
-  loadMyProfile();
-  loadLocal();
+  loadPersonalLocal();
   applyTheme();
   checkPinLock();
+
+  const urlRoom = getInitialRoomFromUrl();
+  if (urlRoom) {
+    loadRoomLocal(urlRoom);
+    ui.activeRoomId = urlRoom;
+    ui.mainTab = "rooms";
+  }
+
   renderAll();
-  pullFromSheet(false);
+  pullCurrentView();
 </script>
 </body>
 </html>
